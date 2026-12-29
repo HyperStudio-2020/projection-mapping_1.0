@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Projection Mapping v1.2</title>
+<title>Projection Mapping v1.3</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
@@ -23,6 +23,11 @@
     position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
     padding: 12px 18px; background: #fff; color: #000; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer;
   }
+  summary { margin: 14px 0 0; padding: 10px 0 2px; color: #fff; font-weight: 600; border-top: 1px solid #333; cursor: pointer; }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  .row button, #pName { flex: 1; width: 100%; padding: 8px; background: #000; color: #fff; border: 1px solid #555; border-radius: 6px; font: inherit; }
+  #pName { margin-top: 10px; user-select: text; -webkit-user-select: text; }
+  #pMsg { margin-top: 6px; color: #999; }
   h4 { margin: 16px 0 0; color: #fff; border-top: 1px solid #333; padding-top: 10px; }
   #tapzone { touch-action: none; position: fixed; left: 0; top: 0; width: calc(120px + env(safe-area-inset-left)); height: calc(120px + env(safe-area-inset-top)); display: none; z-index: 10; }
   body.clean #panel, body.clean #clean { display: none; }
@@ -36,7 +41,7 @@
 <body>
 
 <div id="panel">
-  <div id="grip">⠿ Controls · v1.2</div>
+  <div id="grip">⠿ Controls · v1.3</div>
 
   <label for="pattern">Pattern</label>
   <select id="pattern">
@@ -72,7 +77,7 @@
 
   <label>Line width <output></output></label>
   <input id="width" type="range" min="0.01" max="0.3" step="0.005" value="0.08">
-  <h4>Aanraking</h4>
+  <details open><summary>Aanraking</summary>
   <label for="fx">Effect</label>
   <select id="fx">
     <option value="0">Vloeistof</option>
@@ -85,7 +90,26 @@
   <input id="power" type="range" min="0" max="2" step="0.01" value="1"></div>
   <div><label>Straal <output></output></label>
   <input id="radius" type="range" min="0.08" max="0.8" step="0.01" value="0.3"></div>
-  <h4>Vorm</h4>
+  <div><label>Loslaten (snelheid) <output></output></label>
+  <input id="release" type="range" min="0.3" max="10" step="0.1" value="3"></div>
+  <div><label>Vingerlicht <output></output></label>
+  <input id="glow" type="range" min="0" max="1.5" step="0.01" value="0"></div>
+  <div><label>Lichtgrootte <output></output></label>
+  <input id="glowsize" type="range" min="0.02" max="0.4" step="0.01" value="0.08"></div>
+  <div><label>Rimpel dichtheid <output></output></label>
+  <input id="wavefreq" type="range" min="10" max="80" step="1" value="38"></div>
+  <div><label>Rimpel snelheid <output></output></label>
+  <input id="wavespeed" type="range" min="0.1" max="1.5" step="0.01" value="0.55"></div>
+  <div><label>Rimpel hoogte <output></output></label>
+  <input id="waveamp" type="range" min="0" max="3" step="0.01" value="1"></div>
+  <div><label>Uitsterven <output></output></label>
+  <input id="decay" type="range" min="0.5" max="5" step="0.1" value="1.8"></div>
+  <div><label>Uitsmeren <output></output></label>
+  <input id="smear" type="range" min="0" max="3" step="0.01" value="1"></div>
+  <div><label>Draaikolk windingen <output></output></label>
+  <input id="twirl" type="range" min="0.2" max="3" step="0.1" value="1"></div>
+  </details>
+  <details><summary>Vorm en beweging</summary>
   <div data-for="0125"><label>Rotatie <output></output></label>
   <input id="rot" type="range" min="-3.14" max="3.14" step="0.01" value="0"></div>
   <div data-for="05"><label>Spiegel-segmenten <output></output></label>
@@ -106,8 +130,46 @@
   <input id="yaw" type="range" min="-3.14" max="3.14" step="0.01" value="0.6"></div>
   <div data-for="4"><label>Camera kantelen <output></output></label>
   <input id="pitch" type="range" min="0.2" max="1.5" step="0.01" value="0.65"></div>
+  <div><label>Positie X <output></output></label>
+  <input id="posx" type="range" min="-1" max="1" step="0.01" value="0"></div>
+  <div><label>Positie Y <output></output></label>
+  <input id="posy" type="range" min="-1" max="1" step="0.01" value="0"></div>
+  <div><label>Draaisnelheid <output></output></label>
+  <input id="spin" type="range" min="-1" max="1" step="0.01" value="0"></div>
+  <div><label>Pulseren <output></output></label>
+  <input id="pulse" type="range" min="0" max="1" step="0.01" value="0"></div>
+  <div><label>Puls tempo <output></output></label>
+  <input id="pulserate" type="range" min="0.2" max="8" step="0.1" value="2"></div>
+  <div><label>Kleurverloop (snelheid) <output></output></label>
+  <input id="cycle" type="range" min="0" max="0.3" step="0.005" value="0"></div>
+  <div data-for="0125"><label>Dichtheid <output></output></label>
+  <input id="density" type="range" min="0.4" max="2.5" step="0.01" value="1"></div>
+  <div data-for="0"><label>Vormgrootte <output></output></label>
+  <input id="shape" type="range" min="0.3" max="2" step="0.01" value="1"></div>
+  <div data-for="5"><label>Tunnel twist <output></output></label>
+  <input id="twist" type="range" min="-2" max="2" step="0.01" value="0"></div>
+  <div data-for="34"><label>Raamgrootte <output></output></label>
+  <input id="win" type="range" min="0.3" max="1.4" step="0.01" value="1"></div>
+  <div data-for="34"><label>Verlichte ramen <output></output></label>
+  <input id="lights" type="range" min="0" max="1" step="0.01" value="0.22"></div>
+  <div data-for="4"><label>Gebouwbreedte <output></output></label>
+  <input id="block" type="range" min="0.15" max="0.48" step="0.01" value="0.36"></div>
+  <label for="mirror">Spiegelen</label>
+  <select id="mirror"><option value="0">Uit</option><option value="1">Links-rechts</option><option value="2">Boven-onder</option><option value="3">Beide</option></select>
+  </details>
+  <details open><summary>Presets</summary>
+  <select id="presets"></select>
+  <div class="row"><button id="pLoad">Laden</button><button id="pDelete">Wissen</button></div>
+  <input id="pName" type="text" placeholder="Naam van preset" maxlength="30">
+  <div class="row"><button id="pSave">Opslaan</button></div>
+  <div class="row"><button id="pExport">Exporteren</button><button id="pImport">Importeren</button></div>
+  <input id="pFile" type="file" accept=".json,application/json" hidden>
+  <div id="pMsg"></div>
+  </details>
+  <details><summary>Instellingen</summary>
   <div><label>Resolutie <output></output></label>
   <input id="quality" type="range" min="0.75" max="2" step="0.05" value="1.5"></div>
+  </details>
 </div>
 
 <button id="clean">Clean Output</button>
@@ -131,12 +193,15 @@ precision highp float;
 
 uniform vec2  uRes;
 uniform float uTime, uScale, uHue, uSpread, uSat, uWidth;
-uniform int   uPattern, uFx;
+uniform int   uPattern, uFx, uMirror;
+uniform float uGlow, uGlowsize, uWavefreq, uWavespeed, uWaveamp, uDecay, uSmear, uTwirl;
+uniform float uPosx, uPosy, uPulse, uPhase, uDensity, uShape, uTwist, uWin, uLights, uBlock;
 uniform float uPower, uRadius, uRot, uSym, uWarp, uBright, uCols, uRows, uHeight, uDepth, uYaw, uPitch;
-#define NT 32
+#define NT 48
+#define NF 10
 uniform vec4 uTrail[NT];   // x, y, drag x, drag y
 uniform float uAge[NT];    // seconds
-uniform vec3 uFinger[5];   // x, y, amount
+uniform vec3 uFinger[NF];   // x, y, amount
 
 #define TAU 6.28318530718
 
@@ -189,18 +254,18 @@ vec3 geometry(vec2 p) {
     float fi = float(i);
     vec2 c = q - vec2(0.45 + 0.2 * sin(uTime * 0.5 + fi * 2.1), 0.0);
     c = rot(uTime * (0.2 + 0.1 * fi)) * c;
-    float box = max(abs(c.x), abs(c.y)) - (0.12 + 0.07 * fi);
+    float box = max(abs(c.x), abs(c.y)) - (0.12 + 0.07 * fi) * uShape;
     float l = line(box, uWidth * 0.12);
     col = max(col, l * hsv(uHue + uSpread * fi * 0.33, uSat, 1.0));
   }
-  float rings = sin(r * 14.0 - uTime * 2.0);
+  float rings = sin(r * 14.0 * uDensity - uTime * 2.0);
   col = max(col, line(rings, uWidth * 1.5) * hsv(uHue + uSpread * r * 0.3, uSat, 0.8));
   return col;
 }
 
 // Animated Voronoi membranes
 vec3 cells(vec2 p) {
-  p *= 3.0;
+  p *= 3.0 * uDensity;
   p += 0.35 * vec2(fbm(p + uTime * 0.2), fbm(p - uTime * 0.17));
   vec2 i = floor(p), f = fract(p);
   float d1 = 8.0, d2 = 8.0, id = 0.0;
@@ -224,7 +289,7 @@ vec3 cells(vec2 p) {
 vec3 contours(vec2 p) {
   vec2 q = vec2(fbm(p * 1.5 + uTime * 0.12), fbm(p * 1.5 + 5.2 - uTime * 0.1));
   float n = fbm(p * 1.5 + 2.0 * q);
-  float bands = sin(n * 40.0 - uTime * 1.5);
+  float bands = sin(n * 40.0 * uDensity - uTime * 1.5);
   vec3 tint = hsv(uHue + uSpread * (q.x - 0.4) * 2.0, uSat, 1.0);
   return tint * line(bands, uWidth * 4.0);
 }
@@ -235,24 +300,24 @@ vec2 touchWarp(vec2 s) {
     vec2 off = vec2(0.0);
     for (int i = 0; i < NT; i++) {
       float age = uAge[i];
-      if (age > 3.0) continue;
+      if (age > 8.0) continue;
       vec2 d = s - uTrail[i].xy;
       float r = length(d);
-      float fade = exp(-age * 1.8);
-      float ring = sin((r - age * 0.55) * 38.0) * exp(-pow((r - age * 0.55) / (uRadius * 0.35), 2.0));
-      off += normalize(d + 1e-5) * ring * fade * 0.06;
-      off -= uTrail[i].zw * exp(-r * r / (uRadius * uRadius * 0.25)) * fade * 1.3;
+      float fade = exp(-age * uDecay);
+      float ring = sin((r - age * uWavespeed) * uWavefreq) * exp(-pow((r - age * uWavespeed) / (uRadius * 0.35), 2.0));
+      off += normalize(d + 1e-5) * ring * fade * 0.06 * uWaveamp;
+      off -= uTrail[i].zw * exp(-r * r / (uRadius * uRadius * 0.25)) * fade * 1.3 * uSmear;
     }
     return s + off * uPower;
   }
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < NF; i++) {
     float amt = uFinger[i].z * uPower;
     if (amt < 0.001) continue;
     vec2 c = uFinger[i].xy, d = s - c;
     float k = max(0.0, 1.0 - length(d) / (uRadius * 1.5));
     k = k * k * (3.0 - 2.0 * k);
     if (uFx == 1) s = c + d * (1.0 - min(amt * 0.75, 0.93) * k);
-    if (uFx == 2) s = c + rot(amt * k * 4.0) * d;
+    if (uFx == 2) s = c + rot(amt * k * 4.0 * uTwirl) * d;
     if (uFx == 3) s = c + d - normalize(d + 1e-5) * amt * k * uRadius * 0.6;
   }
   return s;
@@ -260,7 +325,7 @@ vec2 touchWarp(vec2 s) {
 
 float fingerGlow(vec2 s) {
   float g = 0.0;
-  for (int i = 0; i < 5; i++) g = max(g, uFinger[i].z * exp(-pow(length(s - uFinger[i].xy) / uRadius, 2.0)));
+  for (int i = 0; i < NF; i++) g = max(g, uFinger[i].z * exp(-pow(length(s - uFinger[i].xy) / uRadius, 2.0)));
   return g;
 }
 
@@ -284,13 +349,13 @@ vec3 facade(vec2 s) {
   for (int i = 0; i < 4; i++) {
     float t = float(i) / 3.0;
     vec2 q = f - van * t;
-    float size = 0.38 * (1.0 - 0.55 * t * open_);
+    float size = 0.38 * uWin * (1.0 - 0.55 * t * open_);
     float box = max(abs(q.x), abs(q.y)) - size;
     col = max(col, tint * line(box, uWidth * 0.18) * (1.0 - 0.18 * float(i)));
   }
   vec2 back = f - van;
-  float lit = step(max(abs(back.x), abs(back.y)), 0.38 * (1.0 - 0.55 * open_));
-  col = max(col, tint * lit * max(step(0.82, sin(uTime * 0.7 + h * 40.0)), step(0.25, touched)));
+  float lit = step(max(abs(back.x), abs(back.y)), 0.38 * uWin * (1.0 - 0.55 * open_));
+  col = max(col, tint * lit * max(step(1.0 - uLights, fract(h * 7.3 + floor(uTime * 0.3 + h * 5.0) * 0.37)), step(0.25, touched)));
   return col;
 }
 
@@ -304,8 +369,8 @@ vec3 city(vec2 s) {
   float half_ = uCols * 0.5;
 
   // where the fingers hit the ground
-  vec3 hit[5];
-  for (int i = 0; i < 5; i++) {
+  vec3 hit[NF];
+  for (int i = 0; i < NF; i++) {
     vec3 d = normalize(fw * zoom + rt * uFinger[i].x + up * uFinger[i].y);
     hit[i] = ro + d * (-ro.y / min(d.y, -0.001));
   }
@@ -328,10 +393,10 @@ vec3 city(vec2 s) {
     vec2 c = cell - half_ + 0.5;
     float h = hash2(cell).x;
     float ht = uHeight * (0.3 + 1.4 * h) * (0.8 + 0.2 * sin(uTime * 2.0 + h * TAU));
-    for (int i = 0; i < 5; i++)
-      ht += uFinger[i].z * uPower * 2.5 * exp(-dot(c - hit[i].xz, c - hit[i].xz) / (uRadius * uRadius * 30.0));
+    for (int i = 0; i < NF; i++)
+      if (uFinger[i].z > 0.001) ht += uFinger[i].z * uPower * 2.5 * exp(-dot(c - hit[i].xz, c - hit[i].xz) / (uRadius * uRadius * 30.0));
     ht = min(ht, 7.9);
-    vec3 bc = vec3(c.x, ht * 0.5, c.y), bs = vec3(0.36, ht * 0.5, 0.36);
+    vec3 bc = vec3(c.x, ht * 0.5, c.y), bs = vec3(uBlock, ht * 0.5, uBlock);
     vec3 m1 = (bc - bs - ro) * inv, m2 = (bc + bs - ro) * inv;
     vec3 lo = min(m1, m2), hi = max(m1, m2);
     float tn = max(max(lo.x, lo.y), lo.z), tf = min(min(hi.x, hi.y), hi.z);
@@ -349,7 +414,7 @@ vec3 city(vec2 s) {
         float u = e.x < e.z ? p.z : p.x;
         vec2 wc = vec2(u * 5.5, p.y * 4.0);
         vec2 wf = abs(fract(wc) - 0.5);
-        win = step(max(wf.x, wf.y), 0.24) * step(0.78, hash2(floor(wc) + cell * 7.0 + floor(uTime * 0.4 + h * 9.0) * 0.01).y)
+        win = step(max(wf.x, wf.y), 0.24 * uWin) * step(1.0 - uLights, hash2(floor(wc) + cell * 7.0 + floor(uTime * 0.4 + h * 9.0) * 0.01).y)
               * step(0.12, e.x + e.z) * step(p.y, ht - 0.12);
       }
       return tint * max(l, win * 0.75);
@@ -363,8 +428,8 @@ vec3 city(vec2 s) {
 vec3 tunnel(vec2 p) {
   float r = max(length(p), 0.02);
   float a = atan(p.y, p.x) / TAU;
-  vec2 q = vec2(1.0 / r + uTime * 0.8, a * uSym);
-  float rings = line(sin(q.x * 6.0), uWidth * 2.0);
+  vec2 q = vec2(1.0 / r + uTime * 0.8, a * uSym + uTwist / r);
+  float rings = line(sin(q.x * 6.0 * uDensity), uWidth * 2.0);
   float ribs = line(sin(q.y * TAU * 0.5), uWidth * 1.5);
   vec3 tint = hsv(uHue + uSpread * 0.5 * sin(q.x), uSat, 1.0);
   return tint * max(rings, ribs) * smoothstep(0.08, 0.5, r);
@@ -373,12 +438,21 @@ vec3 tunnel(vec2 p) {
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
   vec2 s = touchWarp(p);
+  vec2 screen = p;
+  if (uMirror == 1 || uMirror == 3) s.x = abs(s.x);
+  if (uMirror == 2 || uMirror == 3) s.y = abs(s.y);
+  s -= vec2(uPosx, uPosy);
+  s *= 1.0 + uPulse * 0.2 * sin(uPhase);
   s += uWarp * 0.12 * (vec2(fbm(s * 3.0 + uTime * 0.3), fbm(s * 3.0 - uTime * 0.25 + 4.0)) - 0.47);
   p = rot(uRot) * s * (2.0 / uScale);   // higher scale = bigger shapes
 
   vec3 col = uPattern == 0 ? geometry(p) : uPattern == 1 ? cells(p) : uPattern == 2 ? contours(p)
            : uPattern == 3 ? facade(s) : uPattern == 4 ? city(s) : tunnel(p);
   col = min(col * uBright, 1.0);
+  for (int i = 0; i < NF; i++) {
+    float d = length(screen - uFinger[i].xy) / uGlowsize;
+    col = max(col, hsv(uHue + 0.5, uSat * 0.6, 1.0) * min(1.0, uGlow * uFinger[i].z * exp(-d * d)));
+  }
 
   // Black crush: faint pixels become true #000 so the projector emits no extra light
   col *= step(0.04, max(col.r, max(col.g, col.b)));
@@ -395,12 +469,13 @@ const uniforms = {
   uTime: { value: 0 },
   uScale: { value: 1 }, uHue: { value: 0 }, uSpread: { value: 0 },
   uSat: { value: 1 }, uWidth: { value: 0.08 },
-  uPattern: { value: 0 }, uFx: { value: 0 },
-  uTrail: { value: Array.from({ length: 32 }, () => new THREE.Vector4()) },
-  uAge: { value: new Array(32).fill(99) },
-  uFinger: { value: Array.from({ length: 5 }, () => new THREE.Vector3()) }
+  uPattern: { value: 0 }, uFx: { value: 0 }, uMirror: { value: 0 }, uPhase: { value: 0 },
+  uTrail: { value: Array.from({ length: 48 }, () => new THREE.Vector4()) },
+  uAge: { value: new Array(48).fill(99) },
+  uFinger: { value: Array.from({ length: 10 }, () => new THREE.Vector3()) }
 };
-for (const k of ['Power','Radius','Rot','Sym','Warp','Bright','Cols','Rows','Height','Depth','Yaw','Pitch'])
+for (const k of ['Power','Radius','Rot','Sym','Warp','Bright','Cols','Rows','Height','Depth','Yaw','Pitch','Glow','Glowsize','Wavefreq','Wavespeed','Waveamp','Decay','Smear','Twirl',
+  'Posx','Posy','Pulse','Density','Shape','Twist','Win','Lights','Block'])
   uniforms['u' + k] = { value: 0 };
 
 const scene = new THREE.Scene();
@@ -432,10 +507,14 @@ resize();
 
 // Sliders
 let speed = 0.6;
+// values that are applied per frame instead of going straight to the shader
+const live = { release: 3, spin: 0, pulserate: 2, cycle: 0, hue: 0.52, rot: 0 };
+let spinAngle = 0, huePhase = 0;
 document.querySelectorAll('input[type=range]').forEach(input => {
   const update = () => {
     const v = parseFloat(input.value);
     if (input.id === 'speed') speed = v;
+    else if (input.id in live) live[input.id] = v;
     else if (input.id !== 'quality') uniforms['u' + input.id[0].toUpperCase() + input.id.slice(1)].value = v;
     input.previousElementSibling.querySelector('output').textContent = v.toFixed(2);
   };
@@ -455,7 +534,7 @@ $('fx').addEventListener('change', e => uniforms.uFx.value = Number(e.target.val
 // Touch interaction on the image itself
 const fingers = new Map();   // pointerId -> {slot, x, y}
 let trailNext = 0;
-const born = new Array(32).fill(-1e9);
+const born = new Array(48).fill(-1e9);
 function toShader(e) {
   const r = renderer.domElement.getBoundingClientRect(), m = Math.min(r.width, r.height);
   return { x: (e.clientX - r.left - r.width / 2) / m, y: (r.height / 2 - (e.clientY - r.top)) / m };
@@ -463,12 +542,12 @@ function toShader(e) {
 function drop(p, dx, dy) {
   uniforms.uTrail.value[trailNext].set(p.x, p.y, dx, dy);
   born[trailNext] = performance.now();
-  trailNext = (trailNext + 1) % 32;
+  trailNext = (trailNext + 1) % 48;
 }
 const canvas = renderer.domElement;
 canvas.addEventListener('pointerdown', e => {
   const used = [...fingers.values()].map(f => f.slot);
-  const slot = [0, 1, 2, 3, 4].find(i => !used.includes(i));
+  const slot = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].find(i => !used.includes(i));
   if (slot === undefined) return;
   canvas.setPointerCapture(e.pointerId);
   const p = toShader(e);
@@ -501,7 +580,7 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
 function updateTouch(now, dt) {
   const held = new Set([...fingers.values()].map(f => f.slot));
   uniforms.uFinger.value.forEach((v, i) => {
-    v.z += ((held.has(i) && uniforms.uFx.value !== 4 ? 1 : 0) - v.z) * Math.min(1, dt * (held.has(i) ? 10 : 3));
+    v.z += ((held.has(i) && uniforms.uFx.value !== 4 ? 1 : 0) - v.z) * Math.min(1, dt * (held.has(i) ? 10 : live.release));
   });
   born.forEach((t, i) => uniforms.uAge.value[i] = Math.min((now - t) / 1000, 99));
 }
@@ -536,7 +615,7 @@ function setClean(on) {
     // There, use Add to Home Screen for a full screen view.
     if (!navigator.maxTouchPoints) el.requestFullscreen?.().catch(() => {});
     keepAwake();
-    hint('Menu: tik linksboven of houd 3 vingers vast');
+    hint('Menu: tik met 3 vingers, of linksboven');
   } else {
     hint('');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -551,22 +630,33 @@ function hint(text) {
   if (text) hintTimer = setTimeout(() => $('hint').textContent = '', 2500);
 }
 
-// Hold three fingers for 1 second to bring the menu back
-const down = new Set();
-let holdTimer = null;
+// A short three-finger tap brings the menu back
+const down = new Map();
+let tap = null;
 addEventListener('pointerdown', e => {
-  down.add(e.pointerId);
-  if (down.size === 3 && document.body.classList.contains('clean'))
-    holdTimer = setTimeout(() => setClean(false), 1000);
+  if (e.pointerType !== 'touch') return;
+  if (!down.size) tap = { start: performance.now(), count: 0, moved: false };
+  down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  tap.count = Math.max(tap.count, down.size);
+}, true);
+addEventListener('pointermove', e => {
+  const p = down.get(e.pointerId);
+  if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 30) tap.moved = true;
 }, true);
 for (const type of ['pointerup', 'pointercancel'])
-  addEventListener(type, e => { down.delete(e.pointerId); if (down.size < 3) clearTimeout(holdTimer); }, true);
+  addEventListener(type, e => {
+    if (!down.delete(e.pointerId)) return;
+    if (type === 'pointercancel') tap.moved = true;
+    if (!down.size && tap.count === 3 && !tap.moved && performance.now() - tap.start < 600 &&
+        document.body.classList.contains('clean')) setClean(false);
+  }, true);
 
 addEventListener('contextmenu', e => e.preventDefault());
 
 $('clean').addEventListener('click', () => setClean(true));
 $('tapzone').addEventListener('click', () => setClean(false));
 addEventListener('keydown', e => {
+  if (e.target.id === 'pName') return;
   if (e.key === 'h' || e.key === 'H') setClean(!document.body.classList.contains('clean'));
   if (e.key === 'Escape') setClean(false);
 });
@@ -577,12 +667,82 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && document.body.classList.contains('clean')) keepAwake();
 });
 
+// Presets, stored on this device
+const KEY = 'projection-presets';
+const presetIds = [...document.querySelectorAll('#panel input[type=range], #panel select')]
+  .map(el => el.id).filter(id => !['presets', 'quality'].includes(id));
+const snapshot = () => Object.fromEntries(presetIds.map(id => [id, $(id).value]));
+const defaults = snapshot();
+function apply(values) {
+  for (const id of presetIds) {
+    $(id).value = values[id] ?? defaults[id];
+    $(id).dispatchEvent(new Event($(id).tagName === 'SELECT' ? 'change' : 'input'));
+  }
+  spinAngle = huePhase = 0;
+}
+const builtin = {
+  'Standaard': {},
+  'Neon stad': { pattern: '4', hue: '0.83', spread: '0.4', lights: '0.35', scale: '1.2' },
+  'Levende gevel': { pattern: '3', fx: '1', hue: '0.08', spread: '0.15', cols: '8', rows: '6', glow: '0.5' },
+  'Vloeibaar': { pattern: '2', hue: '0.6', waveamp: '2', smear: '2', decay: '1', cycle: '0.03' }
+};
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const msg = text => $('pMsg').textContent = text;
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); return true; }
+  catch { msg('Opslaan lukt niet in deze browser. Gebruik Exporteren.'); return false; }
+}
+function list(selected) {
+  const names = [...new Set([...Object.keys(builtin), ...Object.keys(saved)])];
+  $('presets').replaceChildren(...names.map(n => new Option(n, n)));
+  if (selected) $('presets').value = selected;
+}
+list();
+$('pLoad').onclick = () => { const n = $('presets').value; apply(saved[n] || builtin[n]); msg(`Geladen: ${n}`); };
+$('pSave').onclick = () => {
+  const n = $('pName').value.trim() || `Preset ${Object.keys(saved).length + 1}`;
+  saved[n] = snapshot();
+  if (store()) msg(`Opgeslagen: ${n}`);
+  list(n);
+};
+$('pDelete').onclick = () => {
+  const n = $('presets').value;
+  if (!saved[n]) return msg('Standaardpresets blijven staan.');
+  if (!confirm(`Preset "${n}" wissen?`)) return;
+  delete saved[n];
+  if (store()) msg(`Gewist: ${n}`);
+  list();
+};
+$('pExport').onclick = async () => {
+  const file = new File([JSON.stringify(saved, null, 2)], 'presets.json', { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch {} return; }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('pImport').onclick = () => $('pFile').click();
+$('pFile').onchange = async e => {
+  try {
+    const data = JSON.parse(await e.target.files[0].text());
+    const good = Object.entries(data).filter(([, v]) => v && typeof v === 'object');
+    Object.assign(saved, Object.fromEntries(good));
+    if (store()) msg(`${good.length} preset(s) geïmporteerd`);
+    list();
+  } catch { msg('Dit bestand kon niet worden gelezen.'); }
+  e.target.value = '';
+};
 // Accumulate time so changing speed never makes the image jump
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
   uniforms.uTime.value += dt * speed;
   updateTouch(now, dt);
+  spinAngle += dt * live.spin;
+  huePhase = (huePhase + dt * live.cycle) % 1;
+  uniforms.uRot.value = live.rot + spinAngle;
+  uniforms.uHue.value = live.hue + huePhase;
+  uniforms.uPhase.value += dt * live.pulserate;
   last = now;
   renderer.render(scene, camera);
 });
