@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Projection Mapping v1.3</title>
+<title>Projection Mapping v1.4</title>
 <style>
+  [hidden] { display: none !important; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
   body { font: 13px system-ui, sans-serif; color: #ccc; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
@@ -25,8 +26,8 @@
   }
   summary { margin: 14px 0 0; padding: 10px 0 2px; color: #fff; font-weight: 600; border-top: 1px solid #333; cursor: pointer; }
   .row { display: flex; gap: 8px; margin-top: 8px; }
-  .row button, #pName { flex: 1; width: 100%; padding: 8px; background: #000; color: #fff; border: 1px solid #555; border-radius: 6px; font: inherit; }
-  #pName { margin-top: 10px; user-select: text; -webkit-user-select: text; }
+  .row button, #pName, #pExportName { flex: 1; width: 100%; padding: 8px; background: #000; color: #fff; border: 1px solid #555; border-radius: 6px; font: inherit; }
+  #pName, #pExportName { margin-top: 10px; user-select: text; -webkit-user-select: text; }
   #pMsg { margin-top: 6px; color: #999; }
   h4 { margin: 16px 0 0; color: #fff; border-top: 1px solid #333; padding-top: 10px; }
   #tapzone { touch-action: none; position: fixed; left: 0; top: 0; width: calc(120px + env(safe-area-inset-left)); height: calc(120px + env(safe-area-inset-top)); display: none; z-index: 10; }
@@ -41,134 +42,149 @@
 <body>
 
 <div id="panel">
-  <div id="grip">⠿ Controls · v1.3</div>
+  <div id="grip">⠿ Controls · v1.4</div>
 
   <label for="pattern">Pattern</label>
-  <select id="pattern">
-    <option value="0">Sacred geometry</option>
-    <option value="1">Living cells</option>
-    <option value="2">Flow contours</option>
-    <option value="3">Gevel (2,5D)</option>
-    <option value="4">3D gebouwen</option>
-    <option value="5">Tunnel</option>
-  </select>
+  <select autocomplete="off" id="pattern"><option value="4">3D gebouwen (klassiek)</option><option value="6" selected>3D gebouwen</option><option value="7">3D dorp</option><option value="8">3D bos</option><option value="9">3D dieren</option><option value="10">3D wolken</option><option value="11">3D vallend op de gevel</option><option value="0">Sacred geometry</option><option value="1">Living cells</option><option value="2">Flow contours</option><option value="3">Gevel (2,5D)</option><option value="5">Tunnel</option></select>
 
   <label for="frame">Frame</label>
-  <select id="frame">
+  <select autocomplete="off" id="frame">
     <option value="0">Fill screen</option>
     <option value="0.5625">9:16 portrait</option>
     <option value="1.7777778">16:9 landscape</option>
   </select>
 
   <label>Speed <output></output></label>
-  <input id="speed" type="range" min="0" max="3" step="0.01" value="0.6">
+  <input id="speed" type="range" autocomplete="off" min="0" max="3" step="0.01" value="0.6">
 
   <label>Scale <output></output></label>
-  <input id="scale" type="range" min="0.3" max="4" step="0.01" value="1.4">
+  <input id="scale" type="range" autocomplete="off" min="0.3" max="4" step="0.01" value="1.4">
 
   <label>Color (hue) <output></output></label>
-  <input id="hue" type="range" min="0" max="1" step="0.001" value="0.52">
+  <input id="hue" type="range" autocomplete="off" min="0" max="1" step="0.001" value="0.52">
 
   <label>Color spread <output></output></label>
-  <input id="spread" type="range" min="0" max="1" step="0.01" value="0.3">
+  <input id="spread" type="range" autocomplete="off" min="0" max="1" step="0.01" value="0.3">
 
   <label>Saturation <output></output></label>
-  <input id="sat" type="range" min="0" max="1" step="0.01" value="0.9">
+  <input id="sat" type="range" autocomplete="off" min="0" max="1" step="0.01" value="0">
 
   <label>Line width <output></output></label>
-  <input id="width" type="range" min="0.01" max="0.3" step="0.005" value="0.08">
+  <input id="width" type="range" autocomplete="off" min="0.01" max="0.3" step="0.005" value="0.08">
   <details open><summary>Aanraking</summary>
   <label for="fx">Effect</label>
-  <select id="fx">
-    <option value="0">Vloeistof</option>
-    <option value="1">Fisheye</option>
-    <option value="2">Draaikolk</option>
-    <option value="3">Wegduwen</option>
-    <option value="4">3D draaien (slepen)</option>
-  </select>
+  <select autocomplete="off" id="fx"><option value="0">Vloeistof</option><option value="1">Fisheye</option><option value="2">Draaikolk</option><option value="3">Wegduwen</option><option value="4" selected>3D besturen (slepen)</option><option value="5">Uit elkaar duwen</option><option value="6">Slopen</option><option value="7">Smelten</option><option value="8">Buigen</option><option value="9">Vergroten</option><option value="10">Tekenen met objecten</option><option value="11">Gummen</option></select>
   <div><label>Kracht <output></output></label>
-  <input id="power" type="range" min="0" max="2" step="0.01" value="1"></div>
+  <input id="power" type="range" autocomplete="off" min="0" max="2" step="0.01" value="1"></div>
   <div><label>Straal <output></output></label>
-  <input id="radius" type="range" min="0.08" max="0.8" step="0.01" value="0.3"></div>
+  <input id="radius" type="range" autocomplete="off" min="0.08" max="0.8" step="0.01" value="0.3"></div>
   <div><label>Loslaten (snelheid) <output></output></label>
-  <input id="release" type="range" min="0.3" max="10" step="0.1" value="3"></div>
+  <input id="release" type="range" autocomplete="off" min="0.3" max="10" step="0.1" value="3"></div>
   <div><label>Vingerlicht <output></output></label>
-  <input id="glow" type="range" min="0" max="1.5" step="0.01" value="0"></div>
+  <input id="glow" type="range" autocomplete="off" min="0" max="1.5" step="0.01" value="0"></div>
   <div><label>Lichtgrootte <output></output></label>
-  <input id="glowsize" type="range" min="0.02" max="0.4" step="0.01" value="0.08"></div>
+  <input id="glowsize" type="range" autocomplete="off" min="0.02" max="0.4" step="0.01" value="0.08"></div>
   <div><label>Rimpel dichtheid <output></output></label>
-  <input id="wavefreq" type="range" min="10" max="80" step="1" value="38"></div>
+  <input id="wavefreq" type="range" autocomplete="off" min="10" max="80" step="1" value="38"></div>
   <div><label>Rimpel snelheid <output></output></label>
-  <input id="wavespeed" type="range" min="0.1" max="1.5" step="0.01" value="0.55"></div>
+  <input id="wavespeed" type="range" autocomplete="off" min="0.1" max="1.5" step="0.01" value="0.55"></div>
   <div><label>Rimpel hoogte <output></output></label>
-  <input id="waveamp" type="range" min="0" max="3" step="0.01" value="1"></div>
+  <input id="waveamp" type="range" autocomplete="off" min="0" max="3" step="0.01" value="1"></div>
   <div><label>Uitsterven <output></output></label>
-  <input id="decay" type="range" min="0.5" max="5" step="0.1" value="1.8"></div>
+  <input id="decay" type="range" autocomplete="off" min="0.5" max="5" step="0.1" value="1.8"></div>
   <div><label>Uitsmeren <output></output></label>
-  <input id="smear" type="range" min="0" max="3" step="0.01" value="1"></div>
+  <input id="smear" type="range" autocomplete="off" min="0" max="3" step="0.01" value="1"></div>
   <div><label>Draaikolk windingen <output></output></label>
-  <input id="twirl" type="range" min="0.2" max="3" step="0.1" value="1"></div>
+  <input id="twirl" type="range" autocomplete="off" min="0.2" max="3" step="0.1" value="1"></div>
+  </details>
+  <details open><summary>3D objecten</summary>
+  <div><label for="prop">Object (tekenen / vallen)</label>
+  <select autocomplete="off" id="prop"><option value="building" selected>Gebouwen</option><option value="house">Huizen</option><option value="tree">Bomen</option><option value="animal">Dieren</option><option value="cloud">Wolken</option><option value="block">Blokken</option></select></div>
+  <div><label>Aantal <output></output></label>
+  <input id="count" type="range" autocomplete="off" min="4" max="144" step="1" value="49"></div>
+  <div><label>Objectgrootte <output></output></label>
+  <input id="objsize" type="range" autocomplete="off" min="0.4" max="2.5" step="0.01" value="1"></div>
+  <div><label>Herstellen <output></output></label>
+  <input id="heal" type="range" autocomplete="off" min="0" max="3" step="0.05" value="0.6"></div>
+  <div><label>Zwaartekracht <output></output></label>
+  <input id="gravity" type="range" autocomplete="off" min="0" max="2" step="0.05" value="1"></div>
+  <div><label for="collide">Botsen met</label>
+  <select autocomplete="off" id="collide"><option value="0">Niets</option><option value="1">Gebouw (dak en silhouet)</option><option value="2" selected>Ramen</option></select></div>
+  <div class="row"><button id="rebuild">Scène herstellen</button></div>
+  </details>
+  <details><summary>Gevelmasker</summary>
+  <div><label for="mask">Weergave</label>
+  <select autocomplete="off" id="mask"><option value="0" selected>Uit</option><option value="1">Alleen op de muur</option><option value="2">Alleen in de ramen</option><option value="3">Muur en ramen</option><option value="4">Omtrek (uitlijnen)</option><option value="5">Golven vanaf de randen</option></select></div>
+  <div><label>Masker grootte <output></output></label>
+  <input id="mscale" type="range" autocomplete="off" min="0.5" max="1.5" step="0.002" value="1"></div>
+  <div><label>Masker X <output></output></label>
+  <input id="mx" type="range" autocomplete="off" min="-0.5" max="0.5" step="0.002" value="0"></div>
+  <div><label>Masker Y <output></output></label>
+  <input id="my" type="range" autocomplete="off" min="-0.5" max="0.5" step="0.002" value="0"></div>
+  <div class="row"><button id="maskload">Ander masker laden</button></div>
+  <input id="maskfile" type="file" accept="image/*" hidden>
   </details>
   <details><summary>Vorm en beweging</summary>
-  <div data-for="0125"><label>Rotatie <output></output></label>
-  <input id="rot" type="range" min="-3.14" max="3.14" step="0.01" value="0"></div>
-  <div data-for="05"><label>Spiegel-segmenten <output></output></label>
-  <input id="sym" type="range" min="1" max="16" step="1" value="8"></div>
+  <div><label>Rotatie <output></output></label>
+  <input id="rot" type="range" autocomplete="off" min="-3.14" max="3.14" step="0.01" value="0"></div>
+  <div><label>Spiegel-segmenten <output></output></label>
+  <input id="sym" type="range" autocomplete="off" min="1" max="16" step="1" value="8"></div>
   <div><label>Vervorming <output></output></label>
-  <input id="warp" type="range" min="0" max="1" step="0.01" value="0"></div>
+  <input id="warp" type="range" autocomplete="off" min="0" max="1" step="0.01" value="0"></div>
   <div><label>Helderheid <output></output></label>
-  <input id="bright" type="range" min="0.2" max="1.5" step="0.01" value="1"></div>
-  <div data-for="34"><label>Kolommen <output></output></label>
-  <input id="cols" type="range" min="2" max="14" step="1" value="6"></div>
-  <div data-for="3"><label>Rijen <output></output></label>
-  <input id="rows" type="range" min="2" max="14" step="1" value="5"></div>
-  <div data-for="4"><label>Gebouwhoogte <output></output></label>
-  <input id="height" type="range" min="0.1" max="3" step="0.01" value="1.2"></div>
-  <div data-for="3"><label>Diepte <output></output></label>
-  <input id="depth" type="range" min="0" max="1" step="0.01" value="0.6"></div>
-  <div data-for="4"><label>Camera draaien <output></output></label>
-  <input id="yaw" type="range" min="-3.14" max="3.14" step="0.01" value="0.6"></div>
-  <div data-for="4"><label>Camera kantelen <output></output></label>
-  <input id="pitch" type="range" min="0.2" max="1.5" step="0.01" value="0.65"></div>
+  <input id="bright" type="range" autocomplete="off" min="0.2" max="1.5" step="0.01" value="1"></div>
+  <div><label>Kolommen <output></output></label>
+  <input id="cols" type="range" autocomplete="off" min="2" max="14" step="1" value="6"></div>
+  <div><label>Rijen <output></output></label>
+  <input id="rows" type="range" autocomplete="off" min="2" max="14" step="1" value="5"></div>
+  <div><label>Gebouwhoogte <output></output></label>
+  <input id="height" type="range" autocomplete="off" min="0.1" max="3" step="0.01" value="1.2"></div>
+  <div><label>Diepte <output></output></label>
+  <input id="depth" type="range" autocomplete="off" min="0" max="1" step="0.01" value="0.6"></div>
+  <div><label>Camera draaien <output></output></label>
+  <input id="yaw" type="range" autocomplete="off" min="-3.14" max="3.14" step="0.01" value="0.6"></div>
+  <div><label>Camera kantelen <output></output></label>
+  <input id="pitch" type="range" autocomplete="off" min="0.2" max="1.5" step="0.01" value="0.65"></div>
   <div><label>Positie X <output></output></label>
-  <input id="posx" type="range" min="-1" max="1" step="0.01" value="0"></div>
+  <input id="posx" type="range" autocomplete="off" min="-1" max="1" step="0.01" value="0"></div>
   <div><label>Positie Y <output></output></label>
-  <input id="posy" type="range" min="-1" max="1" step="0.01" value="0"></div>
+  <input id="posy" type="range" autocomplete="off" min="-1" max="1" step="0.01" value="0"></div>
   <div><label>Draaisnelheid <output></output></label>
-  <input id="spin" type="range" min="-1" max="1" step="0.01" value="0"></div>
+  <input id="spin" type="range" autocomplete="off" min="-1" max="1" step="0.01" value="0"></div>
   <div><label>Pulseren <output></output></label>
-  <input id="pulse" type="range" min="0" max="1" step="0.01" value="0"></div>
+  <input id="pulse" type="range" autocomplete="off" min="0" max="1" step="0.01" value="0"></div>
   <div><label>Puls tempo <output></output></label>
-  <input id="pulserate" type="range" min="0.2" max="8" step="0.1" value="2"></div>
+  <input id="pulserate" type="range" autocomplete="off" min="0.2" max="8" step="0.1" value="2"></div>
   <div><label>Kleurverloop (snelheid) <output></output></label>
-  <input id="cycle" type="range" min="0" max="0.3" step="0.005" value="0"></div>
-  <div data-for="0125"><label>Dichtheid <output></output></label>
-  <input id="density" type="range" min="0.4" max="2.5" step="0.01" value="1"></div>
-  <div data-for="0"><label>Vormgrootte <output></output></label>
-  <input id="shape" type="range" min="0.3" max="2" step="0.01" value="1"></div>
-  <div data-for="5"><label>Tunnel twist <output></output></label>
-  <input id="twist" type="range" min="-2" max="2" step="0.01" value="0"></div>
-  <div data-for="34"><label>Raamgrootte <output></output></label>
-  <input id="win" type="range" min="0.3" max="1.4" step="0.01" value="1"></div>
-  <div data-for="34"><label>Verlichte ramen <output></output></label>
-  <input id="lights" type="range" min="0" max="1" step="0.01" value="0.22"></div>
-  <div data-for="4"><label>Gebouwbreedte <output></output></label>
-  <input id="block" type="range" min="0.15" max="0.48" step="0.01" value="0.36"></div>
+  <input id="cycle" type="range" autocomplete="off" min="0" max="0.3" step="0.005" value="0"></div>
+  <div><label>Dichtheid <output></output></label>
+  <input id="density" type="range" autocomplete="off" min="0.4" max="2.5" step="0.01" value="1"></div>
+  <div><label>Vormgrootte <output></output></label>
+  <input id="shape" type="range" autocomplete="off" min="0.3" max="2" step="0.01" value="1"></div>
+  <div><label>Tunnel twist <output></output></label>
+  <input id="twist" type="range" autocomplete="off" min="-2" max="2" step="0.01" value="0"></div>
+  <div><label>Raamgrootte <output></output></label>
+  <input id="win" type="range" autocomplete="off" min="0.3" max="1.4" step="0.01" value="1"></div>
+  <div><label>Verlichte ramen <output></output></label>
+  <input id="lights" type="range" autocomplete="off" min="0" max="1" step="0.01" value="0.22"></div>
+  <div><label>Gebouwbreedte <output></output></label>
+  <input id="block" type="range" autocomplete="off" min="0.15" max="0.48" step="0.01" value="0.36"></div>
   <label for="mirror">Spiegelen</label>
-  <select id="mirror"><option value="0">Uit</option><option value="1">Links-rechts</option><option value="2">Boven-onder</option><option value="3">Beide</option></select>
+  <select autocomplete="off" id="mirror"><option value="0">Uit</option><option value="1">Links-rechts</option><option value="2">Boven-onder</option><option value="3">Beide</option></select>
   </details>
   <details open><summary>Presets</summary>
-  <select id="presets"></select>
+  <select autocomplete="off" id="presets"></select>
   <div class="row"><button id="pLoad">Laden</button><button id="pDelete">Wissen</button></div>
   <input id="pName" type="text" placeholder="Naam van preset" maxlength="30">
   <div class="row"><button id="pSave">Opslaan</button></div>
+  <input id="pExportName" type="text" placeholder="Naam van exportbestand" maxlength="40">
   <div class="row"><button id="pExport">Exporteren</button><button id="pImport">Importeren</button></div>
   <input id="pFile" type="file" accept=".json,application/json" hidden>
   <div id="pMsg"></div>
   </details>
   <details><summary>Instellingen</summary>
   <div><label>Resolutie <output></output></label>
-  <input id="quality" type="range" min="0.75" max="2" step="0.05" value="1.5"></div>
+  <input id="quality" type="range" autocomplete="off" min="0.75" max="2" step="0.05" value="1.5"></div>
   </details>
 </div>
 
@@ -193,7 +209,9 @@ precision highp float;
 
 uniform vec2  uRes;
 uniform float uTime, uScale, uHue, uSpread, uSat, uWidth;
-uniform int   uPattern, uFx, uMirror;
+uniform int   uPattern, uFx, uMirror, uMaskMode;
+uniform sampler2D uScene, uMask;
+uniform float uMscale, uMx, uMy;
 uniform float uGlow, uGlowsize, uWavefreq, uWavespeed, uWaveamp, uDecay, uSmear, uTwirl;
 uniform float uPosx, uPosy, uPulse, uPhase, uDensity, uShape, uTwist, uWin, uLights, uBlock;
 uniform float uPower, uRadius, uRot, uSym, uWarp, uBright, uCols, uRows, uHeight, uDepth, uYaw, uPitch;
@@ -447,11 +465,25 @@ void main() {
   p = rot(uRot) * s * (2.0 / uScale);   // higher scale = bigger shapes
 
   vec3 col = uPattern == 0 ? geometry(p) : uPattern == 1 ? cells(p) : uPattern == 2 ? contours(p)
-           : uPattern == 3 ? facade(s) : uPattern == 4 ? city(s) : tunnel(p);
+           : uPattern == 3 ? facade(s) : uPattern == 4 ? city(s) : uPattern == 5 ? tunnel(p)
+           : texture2D(uScene, s * min(uRes.x, uRes.y) / uRes + 0.5).rgb;
   col = min(col * uBright, 1.0);
   for (int i = 0; i < NF; i++) {
     float d = length(screen - uFinger[i].xy) / uGlowsize;
     col = max(col, hsv(uHue + 0.5, uSat * 0.6, 1.0) * min(1.0, uGlow * uFinger[i].z * exp(-d * d)));
+  }
+
+  if (uMaskMode > 0) {
+    vec2 sz = 0.5 * 2.0 * uRes / min(uRes.x, uRes.y);
+    float mh = min(sz.y, sz.x * 0.75) * uMscale;
+    vec2 muv = (screen - vec2(uMx, uMy)) / vec2(mh * 4.0 / 3.0, mh) + 0.5;
+    float inside = step(0.0, muv.x) * step(muv.x, 1.0) * step(0.0, muv.y) * step(muv.y, 1.0);
+    vec4 m = texture2D(uMask, muv) * inside;
+    if (uMaskMode == 1) col *= m.r;
+    if (uMaskMode == 2) col *= m.g;
+    if (uMaskMode == 3) col *= min(1.0, m.r + m.g);
+    if (uMaskMode == 4) col = max(col, vec3(inside * (1.0 - smoothstep(0.008, 0.02, m.b))));
+    if (uMaskMode == 5) col = hsv(uHue, uSat, uBright) * line(sin(m.b * 60.0 - uTime * 3.0), 0.25) * m.r;
   }
 
   // Black crush: faint pixels become true #000 so the projector emits no extra light
@@ -469,13 +501,13 @@ const uniforms = {
   uTime: { value: 0 },
   uScale: { value: 1 }, uHue: { value: 0 }, uSpread: { value: 0 },
   uSat: { value: 1 }, uWidth: { value: 0.08 },
-  uPattern: { value: 0 }, uFx: { value: 0 }, uMirror: { value: 0 }, uPhase: { value: 0 },
+  uPattern: { value: 0 }, uFx: { value: 4 }, uScene: { value: null }, uMask: { value: null }, uMaskMode: { value: 0 }, uMscale: { value: 1 }, uMx: { value: 0 }, uMy: { value: 0 }, uMirror: { value: 0 }, uPhase: { value: 0 },
   uTrail: { value: Array.from({ length: 48 }, () => new THREE.Vector4()) },
   uAge: { value: new Array(48).fill(99) },
   uFinger: { value: Array.from({ length: 10 }, () => new THREE.Vector3()) }
 };
 for (const k of ['Power','Radius','Rot','Sym','Warp','Bright','Cols','Rows','Height','Depth','Yaw','Pitch','Glow','Glowsize','Wavefreq','Wavespeed','Waveamp','Decay','Smear','Twirl',
-  'Posx','Posy','Pulse','Density','Shape','Twist','Win','Lights','Block'])
+  'Posx','Posy','Pulse','Density','Shape','Twist','Win','Lights','Block','Mscale','Mx','My'])
   uniforms['u' + k] = { value: 0 };
 
 const scene = new THREE.Scene();
@@ -510,26 +542,56 @@ let speed = 0.6;
 // values that are applied per frame instead of going straight to the shader
 const live = { release: 3, spin: 0, pulserate: 2, cycle: 0, hue: 0.52, rot: 0 };
 let spinAngle = 0, huePhase = 0;
+const jsOnly = ['quality', 'count', 'objsize', 'heal', 'gravity'];
+const val = id => Number($(id).value);
 document.querySelectorAll('input[type=range]').forEach(input => {
   const update = () => {
     const v = parseFloat(input.value);
     if (input.id === 'speed') speed = v;
     else if (input.id in live) live[input.id] = v;
-    else if (input.id !== 'quality') uniforms['u' + input.id[0].toUpperCase() + input.id.slice(1)].value = v;
+    else if (!jsOnly.includes(input.id)) uniforms['u' + input.id[0].toUpperCase() + input.id.slice(1)].value = v;
     input.previousElementSibling.querySelector('output').textContent = v.toFixed(2);
   };
   input.addEventListener('input', update);
   update();
 });
 $('quality').addEventListener('change', resize);
+// Show only the controls that change something for this pattern and effect
+const FLAT = [0, 1, 2, 5], SHADER = [0, 1, 2, 3, 4, 5], ORBIT = [6, 7, 8, 9, 10], PARTS = [...ORBIT, 11];
+const onlyPattern = {
+  scale: [...FLAT, 4, ...ORBIT], rot: FLAT, spin: FLAT, sym: [0, 5], density: FLAT, shape: [0], twist: [5],
+  cols: [3, 4], rows: [3], depth: [3], height: [4], block: [4], win: [3, 4], lights: [3, 4],
+  yaw: [4, ...ORBIT], pitch: [4, ...ORBIT], prop: PARTS, count: PARTS, objsize: PARTS, heal: PARTS, gravity: PARTS,
+  collide: [11], rebuild: PARTS
+};
+const onlyFx = {
+  power: [0, 1, 2, 3, 5, 6, 7, 8, 9], radius: [0, 1, 2, 3, 5, 6, 7, 8, 9, 11], release: [1, 2, 3], glow: [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11],
+  glowsize: [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11], wavefreq: [0], wavespeed: [0], waveamp: [0], decay: [0], smear: [0], twirl: [2]
+};
 function showRelevant() {
-  const n = $('pattern').value;
-  uniforms.uPattern.value = Number(n);
-  document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.includes(n));
+  const n = Number($('pattern').value);
+  const allowed = n >= 6 ? (n === 11 ? [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11] : [...Array(12).keys()])
+                : n === 4 ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
+  for (const o of $('fx').options) o.hidden = o.disabled = !allowed.includes(Number(o.value));
+  if (!allowed.includes(Number($('fx').value))) $('fx').value = n === 11 ? '5' : '0';
+  const fx = Number($('fx').value);
+  uniforms.uPattern.value = n; uniforms.uFx.value = fx;
+  uniforms.uMaskMode.value = Number($('mask').value);
+  for (const el of document.querySelectorAll('#panel input[type=range], #panel select, #rebuild')) {
+    const id = el.id, parent = el.parentElement;
+    const parts = id === 'rebuild' || (parent.tagName === 'DIV' && parent.id !== 'panel') ? [parent] : [el.previousElementSibling, el];
+    let show = (!onlyPattern[id] || onlyPattern[id].includes(n)) && (!onlyFx[id] || onlyFx[id].includes(fx));
+    if (['hue', 'spread', 'cycle'].includes(id)) show = Number($('sat').value) > 0;
+    if (id === 'prop') show = n >= 6 && (n === 11 || fx === 10);
+    if (['mscale', 'mx', 'my'].includes(id)) show = Number($('mask').value) > 0 || n === 11;
+    for (const part of parts) part.hidden = !show;
+  }
+  for (const d of document.querySelectorAll('#panel details'))
+    if (d.querySelector('#prop')) d.hidden = n < 6;
 }
-$('pattern').addEventListener('change', showRelevant);
+for (const id of ['pattern', 'fx', 'mask']) $(id).addEventListener('change', showRelevant);
+$('sat').addEventListener('input', showRelevant);
 showRelevant();
-$('fx').addEventListener('change', e => uniforms.uFx.value = Number(e.target.value));
 
 // Touch interaction on the image itself
 const fingers = new Map();   // pointerId -> {slot, x, y}
@@ -554,6 +616,7 @@ canvas.addEventListener('pointerdown', e => {
   fingers.set(e.pointerId, { slot, ...p });
   uniforms.uFinger.value[slot].set(p.x, p.y, uniforms.uFinger.value[slot].z);
   drop(p, 0, 0);
+  paint(p);
 });
 canvas.addEventListener('pointermove', e => {
   const f = fingers.get(e.pointerId);
@@ -571,6 +634,7 @@ canvas.addEventListener('pointermove', e => {
   if (Math.hypot(dx, dy) > 0.025) {
     const k = Math.min(1, 0.08 / Math.hypot(dx, dy));
     drop(p, dx * k, dy * k);
+    paint(p);
     f.x = p.x; f.y = p.y;
   }
 });
@@ -656,7 +720,7 @@ addEventListener('contextmenu', e => e.preventDefault());
 $('clean').addEventListener('click', () => setClean(true));
 $('tapzone').addEventListener('click', () => setClean(false));
 addEventListener('keydown', e => {
-  if (e.target.id === 'pName') return;
+  if (e.target.type === 'text') return;
   if (e.key === 'h' || e.key === 'H') setClean(!document.body.classList.contains('clean'));
   if (e.key === 'Escape') setClean(false);
 });
@@ -679,12 +743,16 @@ function apply(values) {
     $(id).dispatchEvent(new Event($(id).tagName === 'SELECT' ? 'change' : 'input'));
   }
   spinAngle = huePhase = 0;
+  buildScene();
 }
 const builtin = {
   'Standaard': {},
-  'Neon stad': { pattern: '4', hue: '0.83', spread: '0.4', lights: '0.35', scale: '1.2' },
-  'Levende gevel': { pattern: '3', fx: '1', hue: '0.08', spread: '0.15', cols: '8', rows: '6', glow: '0.5' },
-  'Vloeibaar': { pattern: '2', hue: '0.6', waveamp: '2', smear: '2', decay: '1', cycle: '0.03' }
+  'Gevel regen': { pattern: '11', fx: '5', prop: 'block', count: '120', collide: '2', mask: '1' },
+  'Gevel dakrand': { pattern: '11', fx: '5', prop: 'tree', count: '90', collide: '1' },
+  'Bos tekenen': { pattern: '8', fx: '10', prop: 'tree', count: '25' },
+  'Neon stad': { sat: '0.9', pattern: '4', hue: '0.83', spread: '0.4', lights: '0.35', scale: '1.2' },
+  'Levende gevel': { sat: '0.9', pattern: '3', fx: '1', hue: '0.08', spread: '0.15', cols: '8', rows: '6', glow: '0.5' },
+  'Vloeibaar': { sat: '0.9', fx: '0', pattern: '2', hue: '0.6', waveamp: '2', smear: '2', decay: '1', cycle: '0.03' }
 };
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -715,7 +783,7 @@ $('pDelete').onclick = () => {
   list();
 };
 $('pExport').onclick = async () => {
-  const file = new File([JSON.stringify(saved, null, 2)], 'presets.json', { type: 'application/json' });
+  const file = new File([JSON.stringify(saved, null, 2)], (($('pExportName').value.trim().replace(/[^\p{L}\p{N} ._-]/gu, '')) || 'presets') + '.json', { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch {} return; }
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
   a.click();
@@ -732,6 +800,386 @@ $('pFile').onchange = async e => {
   } catch { msg('Dit bestand kon niet worden gelezen.'); }
   e.target.value = '';
 };
+// ---------- Mask: 0 = outside, 1 = wall, 2 = window ----------
+const MASK_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAALQAQAAAAB3DCQZAAABdGlDQ1BJQ0MgUHJvZmlsZQAAeJx1kN8rQ2EYxz9no4mJ4sKFdNK42rRNDTfKJNTSmqkNN9txzqZ2ttN7jiS3yq2ixI1fF/wF3CrXShEpuZZL4gYdHVNbsufm/fR93u/T83zBlSwoulkXBL1oicR4VE6lZ2XPM0100cYAckYxjZF4PEbNer9Fct7rgDOr9r9/q2lBNRWQGoBhxRAWSBNAbNkyHN4C2pV8ZgGkE8AvUulZkG4cPVvmJ4dzZf50WCQTo+BqBeRcFWerWMkLHVxBwKcXlpTffZxLvGpxZhroBjoxSTBOFJlJxhglQoghIkQIEKaPENTwB3/8U5SQUShhsIJgkRx5LPzILGGiIqMhUFEpsOLk/zdXU+sPl6d7o1D/aNuvPeDZhK8N2/44sO2vQ3A/wHmx4i/tw+AbuDcqmm8PWtbg9KKiZbfhbB067o2MyPxIbsClafByDM1paLuCxrlyZr99ju4guQqxS9jZhV4NWua/AcR7aBA4RM9BAAAMvElEQVR42u2dz4/cSBXHv6/aTBsypJ3brBRljMSFW/YWtIc2Ev8Hs4g/IOKUA9rxrFYrboS/YMOfwA0uxJFyWHFC2gtCSHiiPWRPuGElPOB2cWj3D3eXf1XZ5Z6ZV5fEM+P+9HtV9d6rV78ALq3LiX0kRQAmMrbNnVIC4FwmJh8iNN45i04BXODUtsTzWAKQMgeASWRP4sBDCCoeTp/aA8MNAYEV27OocJleAhMpJQCcZxYlxuvVPyEAX1gDE5Cbq02YvBVYB2MsiccE52ubrVkcjd4EANO/ATj5kW2JAzzzAPzVBWy6KJnmuEyklDKza0DC/43VuHbNc2IRHCEv7KXlzjiXGeaZlFLmwNSqk8iASdGZXWExEEC6ffs52Yv1pIxxKaWUUoaQMrIFnkkZTVZcGUFqBpt6NbQR0ifAtSXxuZRYSxyTlOkYbtHT8zP64DXsoQAwtQaWm/5EIYCz0JrEH+70acAPrIG/t/nfDwERWVM1/bQc7kZ2wH5p5LgO7K04p72SjxXejgb+TKudaIa3hp+hIzE1fpGBwCdjDWHcoxm0kSWwd1+HqfbB/+wHfIsMSIcAfCywOzQ41Ol4ojZLa9YqfG2Jn5jp6MfaYAo180TzCMDkhX4dBy2HrQc/ebqXsOgK9mvGa3X9JnQbjbro6BAm/mEn8d1ov/05RgbkTegC0/Jg0PHSNpoRTY26XuLIAc6cFkbBU31okBgZkL0MvKcge6nbxa60AYuWRsHZfySA6tOcosl3BXuWSiGdq/wUUd8Zu9pqZcVlSu+wNHGL4UFdxZ5C0Sr77WQm4ENtvXnV8jPc9z0HAoffhbL+IxD/gPRJ6zA4Hin08d+agL1uVqEUEH6kDw5MBkpBoP0qSSnjy/JSAKku2Euz5oCUoa7EAsBjvYArN57wmugpayI/NZjznK5z0mXtN6t6fviiaXeSrULryDC8daujLP2hi64BadOPz0zBhfW46CrxhWnu4HzVRrLafOJh49o0wMRQ1WKQfJRoDudLRkPtchbKQFR7mBp0cwxr22G06KlUV9lhve+V5NDsyIZ5IdHiV90q+UU7cyxamHF705abOUS5nrpU/HC3pGrHqSmx13GYfKieqOZd0WZw7GtGjz6AV93BkSrySpu8utMychBtdHaqP+Up4s5g0cFoCvUA2q3pUqJNUETV47PiD5Kqj3C7g12lF36MxiUp7bJ71eCnyvHSRVNM6JU+/MzvDg5UPYuqHEZ0qrT2caDvInacwCyaVkSZcnGu9CJJZagpuqjCm1eGUw9jpbGZdDeZp8qGFjeGgcHep0SaAVfJCZzLmlIxuAq7SuwbruxDL9PTWZ1PrJe4cx3HeoHmvlNYjjXh9W1n8IX5vKXJELVcU7WtOlSOYxOj3lR86tm8DpwqwXHXjIDKGfxiUq+ja/+w6uI+1t5eiSYt1U9hzBYtGpciRpvo9IBdzT0Nu3eny/3hatvypGvmS/ZVdqQsuUhhkMZoVZ5XGANhkMZAtwXCAi0kvugNPAnVHUi0n83ULBfqBEFZ8U/eFVWc9ge+WQNnCVVK/HHY67Kaci6mLvu0Nq1z2WPZhBZ5TR175ntNqpOB1WCCVp4H7aZtgqxGYncAv+83RyBikHjIUw7qS8JNsqXTd2/a9ie58JoMiGt7ddMwcfvmU2eNttobSLZndheSkVKjKnDi90sOVbAS+BkyAJO+t0AGjY1r9RdO7+qfhY1DmBSAS0G/XP/5xaqqqTqWTJoGKjplIZNijBFWSpwM0awfqkii3PzijrladFu9F1RKHMHWvjxFC06Go/mVqg7qBvFDSuyjlz2+XcelctPuey5pEUAmaokJcKeD6TaqVbVzFuKX1utYAMIPBoo/aC+02ZOYAn+IOMQ57Le7dptyANe+7B+8dHAe746jbC1ln4QtLNcgWbznBx7gIAzyToaZIK2Tb5INrfKKOnbu7j4J58g2aLi8JYXBDL494EwNTu+dqgd3Trs6PQqJ88FpFQH9w7Ek9ganedWroO5XdwrYVtsCR4PTXFa1ekBnB+wEFupYNWibLh4M7xal2JN4LmU6zWzOEhTg2H7jcoZOXx5s8KBdidOxulNmDyhL4NweOB/LcmUlsBzNZNqzl2kZbM9aJmVwfPfdYlwGJ2NJnI4FzsYC52OB5Wit2poFifZignlkOdYaPbyNLbvjDTix7I434NR2ik3ArgVJ98FL365X5OwtrCWcbIPdscAno9fxdnxsx4RIwd1pLCdhPdzjOmbwnQFnrGoGM5jBDGYwgxl8f8Apq5rBDGYwgxnMYAYzeIylc6xqBjOYwQxm8BDgBRF9SFT4mTdE4oqomCC+8k3BC6IpERW3YxDR94nK52gsQ9V71+RsXqsCL31AElGxguBT7K4BeommExfR5Rj+Eji7JtrZAiSJ6JpIcOPqhcH9GJYuH2RVM5jBDGZwf+CIVc1gBjO4F3B2PBL7x6TqiBvXqGCXVc1g7ZYToNUhG67yHocUq+PbZ9uz68PSoY6b32VNF3nsHoA/2fljzZUvmwMgJ62virhsuitgangy5aWUecsDLPtNKf6eSIQAVilF2qQUzRvX1Sql6G1Sit8tpRSD6tecqA04r7lfUdcf/6Qxl0lED4jI337ZK6spxYQt19hgh1VtMJC2cBz8Mas64+4ErXPd2HIxeEhwyBLfB1UTq5oNCPdjVvW9r2PvzkjsHl8di9vSj6OewWHbP/yZlPnr9ldwzorsl4vNRUvhKhu4SSlmUynlP1ql217v/D9SphTrwJ1KjPUNoNHqokjqkNmbSin/U3WvbJFg8wHsJ9gWxf9C9Wv+djVeuzq+InKohzzX11CchlX61JtCDv/29mP2TlYMCEcgDO65cQVjgbmOGXw3wWH14ZxdFyfIwQYzR6nqkBuXuYXmfsxgBjOYwRqeRvS7vvQWqFpzacdE7l4JOpMAvlg/zWUbntN6G6TcX3YxbXVqfi46SOz36IFJtgDvySC5HzOYwbcL7GGkw9Et3RqydI5G1cFYqp4l903VDGYwgxnMYAYzmMEMZjCDGcxgBjOYwQxmMIMZzGAGM5jBdwgsWNUMZjCDxwUnbwJYXs+1dIDMAeZjSCxgMsGvOVUvxWqJWOe1FOor429c5XS+4ukbAJ8AlCh+tygtKbnxWqg6vSH6YHvM2JLog+1ewtJTFq7ejldPS6JH2/cWRD/YnISWrp5C1O1NTbBaATPfHGl3VvF0HYFyYPqbzb7P7XsJVovvpOJJ5oaNS/o4oQhuaL1Vv8QzPMUMtvsxXPzxw1M8+cq6xG/pPb4yOexJF/xOvMK34TP74ORBiPwitA++eQjI3yb2wdnfAfw5tg/OUwBfRyP44wRAMkIdI1ZtHEf7Je26YBEZbsUSuneChIaHxelKPAGAPLAPdk23F2h3JwCQnn2wN1ZcvWpXv7YP9seSODW99EGMsa/EBByMO1ocwS0mpicB3cbxcWA81oTejrHPjc4i1v/ORACe2wafr958FFo3AefScIfDrWvV1+RAcT7R8OAYuRxD4mtA5kYhiIE//pVRHCL070T5w1Cq/k7rgYFzEI8HpRNCA0Xs75QzP6XvJPc3hdZtGN37lC/UT331477i6gURPaJ1NmxZPAWKp6JZ5dtzvbbvLYjo4815YsUTtZI4snBOudC81vFLVeQVWNtMl41hMkdyEo7mGSlkCv7XznjCvj+mEVR9AwBijGAvHGkkkWkGbNI4FREAcCP7rRq+YT5CO8F2ZpgW0DYgbwH8KRjMSVR7j58D9O8R8lyzb0KcJC/tg59kFziLv7SfPsnyM8T0eITki/z8gSxchVXwC/zu7X9NvIQmmBK8x/sR3KKIcQN/PZtrEexEwKVRplwTXMzfSt82eFZ45Je2wbnxaXjC7h1HvRwohCteZDQY2OX1XAw+NnDUHZwO/63Oy9dUDlYOxjLnMayebqPMcwXNeS7sn1/fS55LldLJDHxVx8bldDaSQYefCztXabPlYjCDB7q6lFV9e8FRP2CHVc1gBjOYwQxmMDjPxXXM4CHyXMMFuseRbgKAm7CPj3+HTpm99vsWD++r9ABcbnYqXmB33+L2ScpjHsJwP2YwgxnM4LsdCHAdM5jBDB4w3rw3qpbcuBg8Dji4TRL7XMcMRsOUqf8XtNgiWC5TCUSBehPiTB5Hnkt9MBg3rrsEpuOR2Oc6ZjCDbz04vncGJObGxWAGM5jBDGYwgxnMYAYzmMEMZjCDGcxgBjOYwQxm8B0AX7nbC6l2C+qOXtktybzteSqbA1sy7TNfihKVf7E6eGZed5ALTI7JunH3DwXHUZTzniTm7nS7wEsbYF/xs89GatUxbBxPTHlTxx+s7NpTcOFSWf4PMyRjec7iWCgAAAAASUVORK5CYII=";
+const MW = 720, MH = 540;
+const maskClass = new Uint8Array(MW * MH);        // row 0 = bottom
+const maskPixels = new Uint8Array(MW * MH * 4);
+const maskTex = new THREE.DataTexture(maskPixels, MW, MH);
+maskTex.magFilter = maskTex.minFilter = THREE.LinearFilter;
+uniforms.uMask.value = maskTex;
+function buildMask(img) {
+  const c = document.createElement('canvas'); c.width = MW; c.height = MH;
+  const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, MW, MH);
+  const k = Math.min(MW / img.width, MH / img.height);
+  x.drawImage(img, (MW - img.width * k) / 2, (MH - img.height * k) / 2, img.width * k, img.height * k);
+  const px = x.getImageData(0, 0, MW, MH).data;
+  for (let y = 0; y < MH; y++) for (let i = 0; i < MW; i++)
+    maskClass[(MH - 1 - y) * MW + i] = px[(y * MW + i) * 4] > 127 ? 1 : 2;
+  // black that touches the border is outside; the rest is windows
+  const stack = [];
+  const visit = i => { if (maskClass[i] === 2) { maskClass[i] = 0; stack.push(i); } };
+  for (let i = 0; i < MW; i++) { visit(i); visit((MH - 1) * MW + i); }
+  for (let y = 0; y < MH; y++) { visit(y * MW); visit(y * MW + MW - 1); }
+  while (stack.length) {
+    const i = stack.pop(), col = i % MW;
+    if (col > 0) visit(i - 1);
+    if (col < MW - 1) visit(i + 1);
+    if (i >= MW) visit(i - MW);
+    if (i < MW * (MH - 1)) visit(i + MW);
+  }
+  // distance to the nearest edge
+  const d = new Float32Array(MW * MH).fill(1e4);
+  for (let i = 0; i < d.length; i++)
+    if ((i % MW < MW - 1 && maskClass[i] !== maskClass[i + 1]) || (i + MW < d.length && maskClass[i] !== maskClass[i + MW])) d[i] = 0;
+  const relax = (i, j, w) => { if (d[j] + w < d[i]) d[i] = d[j] + w; };
+  for (let y = 1; y < MH; y++) for (let i = 1; i < MW - 1; i++) {
+    const n = y * MW + i; relax(n, n - 1, 1); relax(n, n - MW, 1); relax(n, n - MW - 1, 1.41); relax(n, n - MW + 1, 1.41);
+  }
+  for (let y = MH - 2; y >= 0; y--) for (let i = MW - 2; i > 0; i--) {
+    const n = y * MW + i; relax(n, n + 1, 1); relax(n, n + MW, 1); relax(n, n + MW + 1, 1.41); relax(n, n + MW - 1, 1.41);
+  }
+  for (let i = 0; i < d.length; i++)
+    maskPixels.set([maskClass[i] === 1 ? 255 : 0, maskClass[i] === 2 ? 255 : 0, Math.min(255, d[i] * 3), 255], i * 4);
+  maskTex.needsUpdate = true;
+}
+function loadMask(src) { const img = new Image(); img.onload = () => buildMask(img); img.src = src; }
+loadMask(MASK_URI);
+$('maskload').onclick = () => $('maskfile').click();
+$('maskfile').onchange = e => { if (e.target.files[0]) loadMask(URL.createObjectURL(e.target.files[0])); };
+
+function screenSize() {
+  const r = uniforms.uRes.value, m = Math.min(r.x, r.y);
+  return { W: r.x / m, H: r.y / m, m };
+}
+function classAt(x, y) {
+  const { W, H } = screenSize();
+  const mh = Math.min(H, W * 0.75) * val('mscale');
+  const u = (x - val('mx')) / (mh * 4 / 3) + 0.5, v = (y - val('my')) / mh + 0.5;
+  if (u < 0 || u >= 1 || v < 0 || v >= 1) return 0;
+  return maskClass[Math.floor(v * MH) * MW + Math.floor(u * MW)];
+}
+
+// ---------- 3D world made of small parts ----------
+function edged(geo, filled) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  const p = g.attributes.position, tri = p.count / 3;
+  const key = i => [p.getX(i), p.getY(i), p.getZ(i)].map(n => n.toFixed(3)).join();
+  const normals = [], edges = new Map();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let t = 0; t < tri; t++) {
+    a.fromBufferAttribute(p, t * 3); b.fromBufferAttribute(p, t * 3 + 1); c.fromBufferAttribute(p, t * 3 + 2);
+    normals.push(b.sub(a).cross(c.sub(a)).normalize().clone());
+    for (let e = 0; e < 3; e++) {
+      const k = [key(t * 3 + (e + 1) % 3), key(t * 3 + (e + 2) % 3)].sort().join('|');
+      if (!edges.has(k)) edges.set(k, []);
+      edges.get(k).push([t, e]);
+    }
+  }
+  const bary = new Float32Array(p.count * 3);
+  if (!filled) {
+    for (let t = 0; t < tri; t++) for (let v = 0; v < 3; v++) bary[(t * 3 + v) * 3 + v] = 1;
+    for (const list of edges.values()) {        // hide diagonals inside flat faces
+      if (list.length === 2 && normals[list[0][0]].dot(normals[list[1][0]]) > 0.999)
+        for (const [t, e] of list) for (let v = 0; v < 3; v++) bary[(t * 3 + v) * 3 + e] += 1;
+    }
+  }
+  g.setAttribute('bary', new THREE.BufferAttribute(bary, 3));
+  return g;
+}
+const edgeUniform = { value: 2 };
+const partMaterial = new THREE.ShaderMaterial({
+  uniforms: { uEdge: edgeUniform }, side: THREE.DoubleSide,
+  vertexShader: `attribute vec3 bary; varying vec3 vB; varying vec3 vC;
+    void main() { vB = bary; vC = instanceColor;
+      gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform float uEdge; varying vec3 vB; varying vec3 vC;
+    void main() { vec3 d = vB / max(fwidth(vB), vec3(1e-5));
+      float l = 1.0 - smoothstep(uEdge - 0.8, uEdge + 0.8, min(min(d.x, d.y), d.z));
+      gl_FragColor = vec4(vC * l, 1.0); }`
+});
+const world = new THREE.Scene();
+const CAP = 6000;
+const geos = {
+  box: edged(new THREE.BoxGeometry(1, 1, 1)),
+  pane: edged(new THREE.BoxGeometry(1, 1, 1), true),
+  cone: edged(new THREE.ConeGeometry(0.5, 1, 7)),
+  roof: edged(new THREE.ConeGeometry(0.707, 1, 4).rotateY(Math.PI / 4)),
+  cyl: edged(new THREE.CylinderGeometry(0.5, 0.5, 1, 6)),
+  ball: edged(new THREE.IcosahedronGeometry(0.5, 0))
+};
+const meshes = {};
+for (const [k, g] of Object.entries(geos)) {
+  const m = new THREE.InstancedMesh(g, partMaterial, CAP);
+  m.setColorAt(0, new THREE.Color());
+  m.frustumCulled = false; m.count = 0;
+  meshes[k] = m; world.add(m);
+}
+
+const rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
+const P = (g, x, y, z, sx, sy, sz) => ({ g, p: new THREE.Vector3(x, y, z), s: new THREE.Vector3(sx, sy, sz),
+  off: new THREE.Vector3(), vel: new THREE.Vector3(), ang: new THREE.Vector3(), av: new THREE.Vector3() });
+const makers = {
+  building() {
+    const h = rnd(3.2, 0.7), parts = [P('box', 0, h / 2, 0, .72, h, .72)];
+    for (let y = .3; y < h - .15; y += .42) for (const x of [-.17, .17]) {
+      if (Math.random() < .25) parts.push(P('pane', x, y, .365, .12, .17, .01));
+      if (Math.random() < .25) parts.push(P('pane', .365, y, x, .01, .17, .12));
+    }
+    return parts;
+  },
+  house() {
+    const parts = [P('box', 0, .3, 0, .9, .6, .7), P('roof', 0, .84, 0, 1.02, .48, .82),
+      P('box', .27, .9, 0, .12, .34, .12), P('box', 0, .18, .36, .18, .34, .02)];
+    for (const x of [-.27, .27]) parts.push(P('pane', x, .36, .36, .15, .15, .01));
+    return parts;
+  },
+  tree() {
+    if (Math.random() < .35) return [P('cyl', 0, .4, 0, .14, .8, .14), P('ball', 0, 1.15, 0, 1, 1, 1)];
+    return [P('cyl', 0, .2, 0, .16, .4, .16), P('cone', 0, .65, 0, .9, .6, .9),
+      P('cone', 0, 1.0, 0, .72, .55, .72), P('cone', 0, 1.33, 0, .5, .5, .5)];
+  },
+  animal() {
+    const kind = Math.floor(rnd(3));                 // dog, giraffe, elephant
+    const leg = [.28, .75, .4][kind], bw = [.3, .3, .55][kind], len = [.7, .65, .9][kind], bh = [.3, .34, .5][kind];
+    const top = leg + bh, parts = [P('box', 0, leg + bh / 2, 0, len, bh, bw)];
+    for (const x of [-1, 1]) for (const z of [-1, 1]) parts.push(P('box', x * len * .36, leg / 2, z * bw * .32, .1, leg, .1));
+    if (kind === 1) parts.push(P('box', len * .48, top + .35, 0, .14, .8, .14));
+    const hx = len * .6, hy = [top + .06, top + .82, top - .06][kind], hs = [.28, .24, .4][kind];
+    parts.push(P('box', hx, hy, 0, hs, hs, hs));
+    for (const z of [-1, 1]) parts.push(P(kind === 2 ? 'box' : 'cone', hx - .05, hy + hs * .55, z * hs * (kind === 2 ? .75 : .3),
+      kind === 2 ? .05 : .1, kind === 2 ? .3 : .18, kind === 2 ? .2 : .1));
+    if (kind === 2) parts.push(P('cyl', hx + .26, hy - .22, 0, .13, .5, .13));
+    parts.push(P('box', -len * .58, top - .08, 0, .22, .06, .06));
+    return parts;
+  },
+  cloud() {
+    return [[0, .42, 0, 1], [-.5, .3, 0, .7], [.52, .32, .05, .75], [.18, .66, -.05, .65], [-.2, .58, .1, .6]]
+      .map(([x, y, z, s]) => P('ball', x, y, z, s, s, s));
+  },
+  block() { return [P('box', 0, .5, 0, 1, 1, 1)]; }
+};
+
+const FACADE = 11;
+let objects = [];
+const sceneKinds = { 6: ['building'], 7: ['house', 'house', 'tree'], 8: ['tree'], 9: ['animal', 'animal', 'animal', 'tree'], 10: ['cloud'] };
+function makeObject(kind, x, y, z) {
+  return { kind, parts: makers[kind](), pos: new THREE.Vector3(x, y, z), home: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(),
+    yaw: kind === 'building' ? 0 : rnd(6.28), spin: new THREE.Vector3(), rot: new THREE.Vector3(), h: Math.random(),
+    size: 1, sizeT: 1, melt: 0, bx: 0, bz: 0, broken: 0, age: 0, life: rnd(20, 10) };
+}
+function spawnFalling(o) {
+  const { W, H } = screenSize();
+  o.pos.set(rnd(W / 2, -W / 2), H / 2 + rnd(.8, .05), rnd(.05, -.05));
+  o.vel.set(rnd(.1, -.1), 0, 0); o.spin.set(rnd(2, -2), rnd(2, -2), rnd(2, -2));
+  o.age = o.melt = o.broken = o.bx = o.bz = 0; o.size = o.sizeT = 1;
+  for (const p of o.parts) { p.off.set(0, 0, 0); p.vel.set(0, 0, 0); p.ang.set(0, 0, 0); }
+}
+function buildScene() {
+  const n = val('pattern'), count = val('count');
+  objects = [];
+  if (n === FACADE) {
+    const kind = $('prop').value;
+    for (let i = 0; i < count; i++) { const o = makeObject(kind, 0, 0, 0); spawnFalling(o); o.pos.y += rnd(1.5); objects.push(o); }
+  } else if (sceneKinds[n]) {
+    const side = Math.ceil(Math.sqrt(count)), gap = n === 6 ? 1 : 1.5;
+    for (let i = 0; i < count; i++) {
+      const jitter = n === 6 ? 0 : .4;
+      const x = (i % side - (side - 1) / 2) * gap + rnd(jitter, -jitter), z = (Math.floor(i / side) - (side - 1) / 2) * gap + rnd(jitter, -jitter);
+      const kinds = sceneKinds[n];
+      objects.push(makeObject(kinds[Math.floor(rnd(kinds.length))], x, n === 10 ? rnd(4, -1) : 0, z));
+    }
+  }
+}
+
+const orbit = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10);
+let camera3d = orbit;
+function updateCamera() {
+  const { W, H } = screenSize();
+  if (val('pattern') === FACADE) {
+    camera3d = flat; flat.left = -W / 2; flat.right = W / 2; flat.top = H / 2; flat.bottom = -H / 2;
+    flat.position.set(0, 0, 5); flat.lookAt(0, 0, 0);
+  } else {
+    camera3d = orbit;
+    const yaw = val('yaw'), pitch = val('pitch'), dist = 24 / val('scale');
+    orbit.aspect = W / H;
+    orbit.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist);
+    orbit.lookAt(0, .5, 0);
+  }
+  camera3d.updateProjectionMatrix(); camera3d.updateMatrixWorld();
+}
+const tmp = new THREE.Vector3(), ray = new THREE.Raycaster();
+function toScreen(v) {                    // world -> shader coordinates
+  const { W, H } = screenSize();
+  tmp.copy(v).project(camera3d);
+  return { x: tmp.x * W / 2 + val('posx'), y: tmp.y * H / 2 + val('posy') };
+}
+function groundAt(s) {                    // shader coordinates -> point on the ground
+  const { W, H } = screenSize();
+  ray.setFromCamera({ x: (s.x - val('posx')) * 2 / W, y: (s.y - val('posy')) * 2 / H }, camera3d);
+  return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+}
+
+function paint(s) {                       // draw or erase with one finger
+  const n = val('pattern'), fx = val('fx');
+  if (n < 6) return;
+  if (fx === 11) {
+    objects = objects.filter(o => { const q = toScreen(o.pos); return Math.hypot(q.x - s.x, q.y - s.y) > val('radius') * .5; });
+    return;
+  }
+  if (fx !== 10 || objects.length >= 350) return;
+  const kind = $('prop').value;
+  if (n === FACADE) {
+    const o = makeObject(kind, s.x - val('posx'), s.y - val('posy'), 0);
+    o.spin.set(rnd(2, -2), rnd(2, -2), rnd(2, -2)); objects.push(o);
+  } else {
+    const g = groundAt(s);
+    if (!g || g.length() > 40) return;
+    if (kind === 'cloud') g.y = 1.5;
+    const o = makeObject(kind, g.x, g.y, g.z); o.size = .1; objects.push(o);
+  }
+}
+
+function touchObjects(dt, falling) {
+  const fx = val('fx');
+  if (fx < 5 || fx > 9) return;
+  const R = val('radius') * .7, power = val('power');
+  const right = new THREE.Vector3().setFromMatrixColumn(camera3d.matrixWorld, 0);
+  for (const f of fingers.values()) {
+    for (const o of objects) {
+      const c = o.pos.clone(); if (!falling) c.y += .6;
+      const q = toScreen(c), dx = q.x - f.x, dy = q.y - f.y, d = Math.hypot(dx, dy);
+      if (d > R) continue;
+      const k = (1 - d / R) * power, nx = dx / (d || 1), ny = dy / (d || 1);
+      const away = falling ? new THREE.Vector3(nx, ny, 0)
+        : right.clone().multiplyScalar(nx).add(new THREE.Vector3(0, 0, -ny).applyAxisAngle(new THREE.Vector3(0, 1, 0), val('yaw'))).setY(0);
+      const unit = falling ? .25 : 1;
+      if (fx === 5) { o.vel.addScaledVector(away, k * 40 * unit * dt); if (!falling) o.vel.y += k * 14 * dt; o.spin.y += k * 8 * dt; }
+      if (fx === 6 && !o.broken) {
+        o.broken = 1e-3;
+        for (const p of o.parts) {
+          p.vel.copy(away).multiplyScalar(rnd(3, .5)).add(tmp.set(rnd(1.5, -1.5), rnd(4, .5), rnd(1.5, -1.5))).multiplyScalar(power);
+          p.av.set(rnd(8, -8), rnd(8, -8), rnd(8, -8));
+        }
+      }
+      if (fx === 7) o.melt = Math.min(1, o.melt + k * 2 * dt);
+      if (fx === 8) { o.bx += away.x * k * 4 * dt / unit; o.bz += (falling ? away.y : away.z) * k * 4 * dt / unit; }
+      if (fx === 9) o.sizeT = Math.min(3.5, o.sizeT + k * 3 * dt);
+    }
+  }
+}
+
+const dummy = new THREE.Object3D(), color = new THREE.Color(), UP = new THREE.Vector3(0, 1, 0);
+let clock = 0;
+function updateWorld(rdt) {
+  const n = val('pattern'), falling = n === FACADE, dt = rdt * val('speed') * 1.7;
+  clock += dt;
+  updateCamera();
+  touchObjects(rdt, falling);
+  const heal = val('heal'), grav = val('gravity'), solid = val('collide');
+  const unit = falling ? .06 * val('objsize') : val('objsize');
+  const { W, H } = screenSize();
+  const counts = Object.fromEntries(Object.keys(meshes).map(k => [k, 0]));
+  const hue = uniforms.uHue.value, spread = val('spread'), sat = val('sat');
+
+  for (const o of objects) {
+    o.age += dt;
+    if (falling) {
+      const r = unit * o.size * .45;
+      o.vel.y -= grav * .9 * dt;
+      o.vel.multiplyScalar(Math.exp(-.3 * dt));
+      o.vel.clampLength(0, 2.5);
+      o.pos.addScaledVector(o.vel, dt);
+      const hit = (x, y) => { if (!solid) return false; const c = classAt(x + val('posx'), y + val('posy')); return solid === 1 ? c !== 0 : c === 2; };
+      if (o.vel.y <= 0 && hit(o.pos.x, o.pos.y - r)) {
+        for (let i = 0; i < 6 && hit(o.pos.x, o.pos.y - r); i++) o.pos.y += .004;
+        const left = hit(o.pos.x - r, o.pos.y - r), rightSide = hit(o.pos.x + r, o.pos.y - r);
+        if (left !== rightSide) o.vel.x += (left ? 1 : -1) * .5 * dt;
+        o.vel.y *= -.3; o.vel.x *= Math.exp(-2 * dt); o.spin.multiplyScalar(Math.exp(-4 * dt));
+      }
+      if (hit(o.pos.x + Math.sign(o.vel.x) * r, o.pos.y)) o.vel.x *= -.6;
+      o.rot.addScaledVector(o.spin, dt);
+      if (o.pos.y < -H / 2 - .2 || Math.abs(o.pos.x) > W / 2 + .3 || o.age > o.life) spawnFalling(o);
+    } else {
+      o.pos.addScaledVector(o.vel, rdt);
+      o.vel.multiplyScalar(Math.exp(-2.5 * rdt));
+      o.vel.addScaledVector(tmp.copy(o.home).sub(o.pos), heal * 5 * rdt);
+      if (o.kind !== 'cloud' && o.pos.y < 0) { o.pos.y = 0; o.vel.y = 0; }
+      o.yaw += o.spin.y * rdt; o.spin.multiplyScalar(Math.exp(-2 * rdt));
+      if (o.kind === 'animal') {             // wander in small circles
+        o.yaw += dt * (o.h - .5) * .9;
+        o.home.x += Math.cos(o.yaw) * dt * .3; o.home.z -= Math.sin(o.yaw) * dt * .3;
+        if (o.home.length() > 8) o.yaw += dt * 2;
+      }
+      if (o.kind === 'cloud') { o.home.x += dt * (.2 + o.h * .3); if (o.home.x > 9) { o.home.x -= 18; o.pos.x -= 18; } }
+    }
+    const back = Math.exp(-heal * rdt);
+    o.sizeT = 1 + (o.sizeT - 1) * back; o.melt *= back; o.bx *= back; o.bz *= back;
+    o.size += (o.sizeT - o.size) * Math.min(1, rdt * 6);
+    if (o.broken) o.broken += rdt;
+    const mending = o.broken && heal > 0 && o.broken > 3 / heal;
+
+    const sway = o.kind === 'tree' ? Math.sin(clock * 1.5 + o.h * 9) * .06 : 0;
+    const bob = o.kind === 'animal' ? Math.abs(Math.sin(clock * 6 + o.h * 9)) * .05
+      : o.kind === 'cloud' ? Math.sin(clock + o.h * 9) * .15 : 0;
+    const breathe = o.kind === 'building' && !falling ? 1 + .12 * Math.sin(clock * 2 + o.h * 6.28) : 1;
+    const q = new THREE.Quaternion().setFromAxisAngle(UP, o.yaw);
+    if (falling) q.setFromEuler(new THREE.Euler(o.rot.x, o.rot.y + o.yaw, o.rot.z));
+    color.setHSL(((hue + spread * (o.h - .5)) % 1 + 1) % 1, sat, 1 - .5 * sat);
+    const s = unit * o.size;
+
+    for (const p of o.parts) {
+      if (mending) { const m = Math.min(1, rdt * heal * 4); p.off.multiplyScalar(1 - m); p.vel.set(0, 0, 0); p.ang.multiplyScalar(1 - m); }
+      else if (o.broken) {
+        p.vel.y -= 6 * grav * rdt;
+        p.off.addScaledVector(p.vel, rdt); p.ang.addScaledVector(p.av, rdt);
+        const floor = -p.p.y + p.s.y * .3;
+        if (!falling && p.off.y < floor) { p.off.y = floor; p.vel.multiplyScalar(.5); p.vel.y *= -.6; p.av.multiplyScalar(.7); }
+      }
+      dummy.position.copy(p.p);
+      if (falling) dummy.position.y -= .5;
+      dummy.position.y *= breathe * (1 - .92 * o.melt);
+      dummy.position.x *= 1 + 1.4 * o.melt; dummy.position.z *= 1 + 1.4 * o.melt;
+      const lift = Math.max(0, p.p.y) ** 2 * .45;
+      dummy.position.x += (o.bx + sway) * lift; dummy.position.z += o.bz * lift;
+      dummy.position.add(p.off).multiplyScalar(s).applyQuaternion(q).add(o.pos);
+      dummy.position.y += bob * s;
+      dummy.scale.copy(p.s);
+      dummy.scale.y *= breathe * (1 - .9 * o.melt);
+      dummy.scale.x *= 1 + o.melt; dummy.scale.z *= 1 + o.melt;
+      dummy.scale.multiplyScalar(s);
+      dummy.rotation.set(p.ang.x + o.bz * p.p.y * .4, p.ang.y, p.ang.z - (o.bx + sway) * p.p.y * .4);
+      dummy.quaternion.premultiply(q);
+      dummy.updateMatrix();
+      const mesh = meshes[p.g], i = counts[p.g]++;
+      if (i < CAP) { mesh.setMatrixAt(i, dummy.matrix); mesh.setColorAt(i, color); }
+    }
+    if (mending && o.parts.every(p => p.off.lengthSq() < 1e-4)) o.broken = 0;
+  }
+  for (const [k, m] of Object.entries(meshes)) {
+    m.count = Math.min(CAP, counts[k]);
+    m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
+  }
+  edgeUniform.value = Math.max(.8, val('width') * 22);
+}
+
+const target = new THREE.WebGLRenderTarget(2, 2, { samples: 4 });
+uniforms.uScene.value = target.texture;
+function renderWorld(dt) {
+  if (val('pattern') < 6) return;
+  updateWorld(dt);
+  const r = uniforms.uRes.value;
+  if (target.width !== r.x || target.height !== r.y) target.setSize(r.x, r.y);
+  renderer.setRenderTarget(target); renderer.render(world, camera3d); renderer.setRenderTarget(null);
+}
+$('rebuild').onclick = buildScene;
+for (const id of ['pattern', 'count', 'prop']) $(id).addEventListener('change', e => {
+  if (id !== 'prop' || val('pattern') === FACADE) buildScene();
+});
+buildScene();
+
 // Accumulate time so changing speed never makes the image jump
 let last = performance.now();
 renderer.setAnimationLoop(now => {
@@ -744,6 +1192,7 @@ renderer.setAnimationLoop(now => {
   uniforms.uHue.value = live.hue + huePhase;
   uniforms.uPhase.value += dt * live.pulserate;
   last = now;
+  renderWorld(dt);
   renderer.render(scene, camera);
 });
 </script>
