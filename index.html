@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Projection Mapping v1.1</title>
+<title>Projection Mapping v1.2</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
-  body { font: 13px system-ui, sans-serif; color: #ccc; touch-action: none; user-select: none; -webkit-user-select: none; }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  body { font: 13px system-ui, sans-serif; color: #ccc; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+  canvas { touch-action: none; position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   #panel {
     position: fixed; right: 12px; top: 12px; width: 240px; max-height: calc(100% - 90px); overflow: auto;
     background: rgba(14,14,14,.92); border: 1px solid #333; border-radius: 10px; padding: 0 14px 14px;
-    touch-action: pan-y;
+    touch-action: pan-y; overscroll-behavior: contain;
   }
   #grip { padding: 12px 0 8px; cursor: move; touch-action: none; font-weight: 600; color: #fff; }
   label { display: flex; justify-content: space-between; margin-top: 10px; }
@@ -23,7 +23,8 @@
     position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
     padding: 12px 18px; background: #fff; color: #000; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer;
   }
-  #tapzone { position: fixed; left: 0; top: 0; width: calc(120px + env(safe-area-inset-left)); height: calc(120px + env(safe-area-inset-top)); display: none; z-index: 10; }
+  h4 { margin: 16px 0 0; color: #fff; border-top: 1px solid #333; padding-top: 10px; }
+  #tapzone { touch-action: none; position: fixed; left: 0; top: 0; width: calc(120px + env(safe-area-inset-left)); height: calc(120px + env(safe-area-inset-top)); display: none; z-index: 10; }
   body.clean #panel, body.clean #clean { display: none; }
   body.clean #tapzone { display: block; }
   body.clean, body.clean * { cursor: none; }
@@ -35,13 +36,16 @@
 <body>
 
 <div id="panel">
-  <div id="grip">⠿ Controls · v1.1</div>
+  <div id="grip">⠿ Controls · v1.2</div>
 
   <label for="pattern">Pattern</label>
   <select id="pattern">
     <option value="0">Sacred geometry</option>
     <option value="1">Living cells</option>
     <option value="2">Flow contours</option>
+    <option value="3">Gevel (2,5D)</option>
+    <option value="4">3D gebouwen</option>
+    <option value="5">Tunnel</option>
   </select>
 
   <label for="frame">Frame</label>
@@ -68,6 +72,42 @@
 
   <label>Line width <output></output></label>
   <input id="width" type="range" min="0.01" max="0.3" step="0.005" value="0.08">
+  <h4>Aanraking</h4>
+  <label for="fx">Effect</label>
+  <select id="fx">
+    <option value="0">Vloeistof</option>
+    <option value="1">Fisheye</option>
+    <option value="2">Draaikolk</option>
+    <option value="3">Wegduwen</option>
+    <option value="4">3D draaien (slepen)</option>
+  </select>
+  <div><label>Kracht <output></output></label>
+  <input id="power" type="range" min="0" max="2" step="0.01" value="1"></div>
+  <div><label>Straal <output></output></label>
+  <input id="radius" type="range" min="0.08" max="0.8" step="0.01" value="0.3"></div>
+  <h4>Vorm</h4>
+  <div data-for="0125"><label>Rotatie <output></output></label>
+  <input id="rot" type="range" min="-3.14" max="3.14" step="0.01" value="0"></div>
+  <div data-for="05"><label>Spiegel-segmenten <output></output></label>
+  <input id="sym" type="range" min="1" max="16" step="1" value="8"></div>
+  <div><label>Vervorming <output></output></label>
+  <input id="warp" type="range" min="0" max="1" step="0.01" value="0"></div>
+  <div><label>Helderheid <output></output></label>
+  <input id="bright" type="range" min="0.2" max="1.5" step="0.01" value="1"></div>
+  <div data-for="34"><label>Kolommen <output></output></label>
+  <input id="cols" type="range" min="2" max="14" step="1" value="6"></div>
+  <div data-for="3"><label>Rijen <output></output></label>
+  <input id="rows" type="range" min="2" max="14" step="1" value="5"></div>
+  <div data-for="4"><label>Gebouwhoogte <output></output></label>
+  <input id="height" type="range" min="0.1" max="3" step="0.01" value="1.2"></div>
+  <div data-for="3"><label>Diepte <output></output></label>
+  <input id="depth" type="range" min="0" max="1" step="0.01" value="0.6"></div>
+  <div data-for="4"><label>Camera draaien <output></output></label>
+  <input id="yaw" type="range" min="-3.14" max="3.14" step="0.01" value="0.6"></div>
+  <div data-for="4"><label>Camera kantelen <output></output></label>
+  <input id="pitch" type="range" min="0.2" max="1.5" step="0.01" value="0.65"></div>
+  <div><label>Resolutie <output></output></label>
+  <input id="quality" type="range" min="0.75" max="2" step="0.05" value="1.5"></div>
 </div>
 
 <button id="clean">Clean Output</button>
@@ -91,7 +131,12 @@ precision highp float;
 
 uniform vec2  uRes;
 uniform float uTime, uScale, uHue, uSpread, uSat, uWidth;
-uniform int   uPattern;
+uniform int   uPattern, uFx;
+uniform float uPower, uRadius, uRot, uSym, uWarp, uBright, uCols, uRows, uHeight, uDepth, uYaw, uPitch;
+#define NT 32
+uniform vec4 uTrail[NT];   // x, y, drag x, drag y
+uniform float uAge[NT];    // seconds
+uniform vec3 uFinger[5];   // x, y, amount
 
 #define TAU 6.28318530718
 
@@ -134,7 +179,7 @@ float line(float d, float w) {
 // Kaleidoscopic rings and polygons
 vec3 geometry(vec2 p) {
   float r = length(p);
-  float seg = TAU / 8.0;
+  float seg = TAU / uSym;
   float a = atan(p.y, p.x) + uTime * 0.15;
   a = abs(mod(a, seg) - seg * 0.5);
   vec2 q = r * vec2(cos(a), sin(a));
@@ -184,11 +229,156 @@ vec3 contours(vec2 p) {
   return tint * line(bands, uWidth * 4.0);
 }
 
+// Screen-space distortion from fingers
+vec2 touchWarp(vec2 s) {
+  if (uFx == 0) {
+    vec2 off = vec2(0.0);
+    for (int i = 0; i < NT; i++) {
+      float age = uAge[i];
+      if (age > 3.0) continue;
+      vec2 d = s - uTrail[i].xy;
+      float r = length(d);
+      float fade = exp(-age * 1.8);
+      float ring = sin((r - age * 0.55) * 38.0) * exp(-pow((r - age * 0.55) / (uRadius * 0.35), 2.0));
+      off += normalize(d + 1e-5) * ring * fade * 0.06;
+      off -= uTrail[i].zw * exp(-r * r / (uRadius * uRadius * 0.25)) * fade * 1.3;
+    }
+    return s + off * uPower;
+  }
+  for (int i = 0; i < 5; i++) {
+    float amt = uFinger[i].z * uPower;
+    if (amt < 0.001) continue;
+    vec2 c = uFinger[i].xy, d = s - c;
+    float k = max(0.0, 1.0 - length(d) / (uRadius * 1.5));
+    k = k * k * (3.0 - 2.0 * k);
+    if (uFx == 1) s = c + d * (1.0 - min(amt * 0.75, 0.93) * k);
+    if (uFx == 2) s = c + rot(amt * k * 4.0) * d;
+    if (uFx == 3) s = c + d - normalize(d + 1e-5) * amt * k * uRadius * 0.6;
+  }
+  return s;
+}
+
+float fingerGlow(vec2 s) {
+  float g = 0.0;
+  for (int i = 0; i < 5; i++) g = max(g, uFinger[i].z * exp(-pow(length(s - uFinger[i].xy) / uRadius, 2.0)));
+  return g;
+}
+
+// Facade: grid of recessed windows with fake perspective
+vec3 facade(vec2 s) {
+  vec2 half_ = 0.5 * uRes / min(uRes.x, uRes.y);
+  vec2 uv = s / (2.0 * half_) + 0.5;
+  vec2 grid = vec2(uCols, uRows);
+  vec2 g = uv * grid;
+  vec2 id = floor(g);
+  vec2 f = fract(g) - 0.5;
+  if (any(lessThan(uv, vec2(0))) || any(greaterThan(uv, vec2(1)))) return vec3(0);
+  float h = hash2(id).x;
+  vec2 centre = ((id + 0.5) / grid - 0.5) * 2.0 * half_;
+  float touched = fingerGlow(centre);
+  float wave = 0.5 + 0.5 * sin(uTime * 1.6 - (id.x + id.y) * 0.7 + h * 2.0);
+  float open_ = clamp(uDepth * (0.35 + 0.65 * wave) + touched, 0.0, 1.0);
+  vec2 van = -(centre / half_) * 0.16 * open_;    // vanishing point shift
+  vec3 tint = hsv(uHue + uSpread * (h - 0.5), uSat, 1.0);
+  vec3 col = vec3(0);
+  for (int i = 0; i < 4; i++) {
+    float t = float(i) / 3.0;
+    vec2 q = f - van * t;
+    float size = 0.38 * (1.0 - 0.55 * t * open_);
+    float box = max(abs(q.x), abs(q.y)) - size;
+    col = max(col, tint * line(box, uWidth * 0.18) * (1.0 - 0.18 * float(i)));
+  }
+  vec2 back = f - van;
+  float lit = step(max(abs(back.x), abs(back.y)), 0.38 * (1.0 - 0.55 * open_));
+  col = max(col, tint * lit * max(step(0.82, sin(uTime * 0.7 + h * 40.0)), step(0.25, touched)));
+  return col;
+}
+
+// 3D city: walk a ground grid and intersect one box per cell
+vec3 city(vec2 s) {
+  float cy = cos(uPitch), sy = sin(uPitch);
+  vec3 ro = vec3(sin(uYaw) * cy, sy, cos(uYaw) * cy) * 14.0;
+  vec3 fw = normalize(-ro), rt = normalize(cross(fw, vec3(0, 1, 0))), up = cross(rt, fw);
+  float zoom = 2.2 * uScale;
+  vec3 rd = normalize(fw * zoom + rt * s.x + up * s.y);
+  float half_ = uCols * 0.5;
+
+  // where the fingers hit the ground
+  vec3 hit[5];
+  for (int i = 0; i < 5; i++) {
+    vec3 d = normalize(fw * zoom + rt * uFinger[i].x + up * uFinger[i].y);
+    hit[i] = ro + d * (-ro.y / min(d.y, -0.001));
+  }
+
+  rd.x = abs(rd.x) < 1e-4 ? 1e-4 : rd.x;
+  rd.z = abs(rd.z) < 1e-4 ? 1e-4 : rd.z;
+  vec3 inv = 1.0 / rd;
+  vec3 a = (vec3(-half_, 0, -half_) - ro) * inv, b = (vec3(half_, 8.0, half_) - ro) * inv;
+  vec3 mn = min(a, b), mx = max(a, b);
+  float t0 = max(max(mn.x, mn.y), max(mn.z, 0.0)), t1 = min(min(mx.x, mx.y), mx.z);
+  if (t1 <= t0) return vec3(0);
+
+  vec2 stp = sign(rd.xz);
+  vec2 cell = floor(ro.xz + rd.xz * (t0 + 0.001) + half_);
+  vec2 tDelta = abs(inv.xz);
+  vec2 tMax = (cell + max(stp, 0.0) - half_ - ro.xz) * inv.xz;
+
+  for (int n = 0; n < 40; n++) {
+    if (any(lessThan(cell, vec2(0))) || any(greaterThanEqual(cell, vec2(uCols)))) break;
+    vec2 c = cell - half_ + 0.5;
+    float h = hash2(cell).x;
+    float ht = uHeight * (0.3 + 1.4 * h) * (0.8 + 0.2 * sin(uTime * 2.0 + h * TAU));
+    for (int i = 0; i < 5; i++)
+      ht += uFinger[i].z * uPower * 2.5 * exp(-dot(c - hit[i].xz, c - hit[i].xz) / (uRadius * uRadius * 30.0));
+    ht = min(ht, 7.9);
+    vec3 bc = vec3(c.x, ht * 0.5, c.y), bs = vec3(0.36, ht * 0.5, 0.36);
+    vec3 m1 = (bc - bs - ro) * inv, m2 = (bc + bs - ro) * inv;
+    vec3 lo = min(m1, m2), hi = max(m1, m2);
+    float tn = max(max(lo.x, lo.y), lo.z), tf = min(min(hi.x, hi.y), hi.z);
+    if (tn < tf && tn > 0.0) {
+      vec3 p = ro + rd * tn;
+      vec3 e = bs - abs(p - bc);             // distance to each pair of faces
+      float edge = e.x + e.y + e.z - max(e.x, max(e.y, e.z)) - min(e.x, min(e.y, e.z));
+      float px = tn / (zoom * min(uRes.x, uRes.y));
+      float w = uWidth * 0.3;
+      float l = 1.0 - smoothstep(w - px, w + px, edge);
+      vec3 tint = hsv(uHue + uSpread * (h - 0.5), uSat, 1.0);
+      bool side = e.y > min(e.x, e.z);
+      float win = 0.0;
+      if (side) {
+        float u = e.x < e.z ? p.z : p.x;
+        vec2 wc = vec2(u * 5.5, p.y * 4.0);
+        vec2 wf = abs(fract(wc) - 0.5);
+        win = step(max(wf.x, wf.y), 0.24) * step(0.78, hash2(floor(wc) + cell * 7.0 + floor(uTime * 0.4 + h * 9.0) * 0.01).y)
+              * step(0.12, e.x + e.z) * step(p.y, ht - 0.12);
+      }
+      return tint * max(l, win * 0.75);
+    }
+    if (tMax.x < tMax.y) { tMax.x += tDelta.x; cell.x += stp.x; }
+    else { tMax.y += tDelta.y; cell.y += stp.y; }
+  }
+  return vec3(0);
+}
+
+vec3 tunnel(vec2 p) {
+  float r = max(length(p), 0.02);
+  float a = atan(p.y, p.x) / TAU;
+  vec2 q = vec2(1.0 / r + uTime * 0.8, a * uSym);
+  float rings = line(sin(q.x * 6.0), uWidth * 2.0);
+  float ribs = line(sin(q.y * TAU * 0.5), uWidth * 1.5);
+  vec3 tint = hsv(uHue + uSpread * 0.5 * sin(q.x), uSat, 1.0);
+  return tint * max(rings, ribs) * smoothstep(0.08, 0.5, r);
+}
+
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
-  p *= 2.0 / uScale;   // higher scale = bigger shapes
+  vec2 s = touchWarp(p);
+  s += uWarp * 0.12 * (vec2(fbm(s * 3.0 + uTime * 0.3), fbm(s * 3.0 - uTime * 0.25 + 4.0)) - 0.47);
+  p = rot(uRot) * s * (2.0 / uScale);   // higher scale = bigger shapes
 
-  vec3 col = uPattern == 0 ? geometry(p) : uPattern == 1 ? cells(p) : contours(p);
+  vec3 col = uPattern == 0 ? geometry(p) : uPattern == 1 ? cells(p) : uPattern == 2 ? contours(p)
+           : uPattern == 3 ? facade(s) : uPattern == 4 ? city(s) : tunnel(p);
+  col = min(col * uBright, 1.0);
 
   // Black crush: faint pixels become true #000 so the projector emits no extra light
   col *= step(0.04, max(col.r, max(col.g, col.b)));
@@ -205,8 +395,13 @@ const uniforms = {
   uTime: { value: 0 },
   uScale: { value: 1 }, uHue: { value: 0 }, uSpread: { value: 0 },
   uSat: { value: 1 }, uWidth: { value: 0.08 },
-  uPattern: { value: 0 }
+  uPattern: { value: 0 }, uFx: { value: 0 },
+  uTrail: { value: Array.from({ length: 32 }, () => new THREE.Vector4()) },
+  uAge: { value: new Array(32).fill(99) },
+  uFinger: { value: Array.from({ length: 5 }, () => new THREE.Vector3()) }
 };
+for (const k of ['Power','Radius','Rot','Sym','Warp','Bright','Cols','Rows','Height','Depth','Yaw','Pitch'])
+  uniforms['u' + k] = { value: 0 };
 
 const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -220,7 +415,7 @@ scene.add(new THREE.Mesh(
 ));
 
 function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, Number($('quality').value)));
   const ratio = Number($('frame').value);
   let w = innerWidth, h = innerHeight;
   if (ratio) { w = Math.min(w, h * ratio); h = w / ratio; }
@@ -237,18 +432,79 @@ resize();
 
 // Sliders
 let speed = 0.6;
-const bind = { scale: 'uScale', hue: 'uHue', spread: 'uSpread', sat: 'uSat', width: 'uWidth' };
 document.querySelectorAll('input[type=range]').forEach(input => {
   const update = () => {
     const v = parseFloat(input.value);
     if (input.id === 'speed') speed = v;
-    else uniforms[bind[input.id]].value = v;
+    else if (input.id !== 'quality') uniforms['u' + input.id[0].toUpperCase() + input.id.slice(1)].value = v;
     input.previousElementSibling.querySelector('output').textContent = v.toFixed(2);
   };
   input.addEventListener('input', update);
   update();
 });
-$('pattern').addEventListener('change', e => uniforms.uPattern.value = Number(e.target.value));
+$('quality').addEventListener('change', resize);
+function showRelevant() {
+  const n = $('pattern').value;
+  uniforms.uPattern.value = Number(n);
+  document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.includes(n));
+}
+$('pattern').addEventListener('change', showRelevant);
+showRelevant();
+$('fx').addEventListener('change', e => uniforms.uFx.value = Number(e.target.value));
+
+// Touch interaction on the image itself
+const fingers = new Map();   // pointerId -> {slot, x, y}
+let trailNext = 0;
+const born = new Array(32).fill(-1e9);
+function toShader(e) {
+  const r = renderer.domElement.getBoundingClientRect(), m = Math.min(r.width, r.height);
+  return { x: (e.clientX - r.left - r.width / 2) / m, y: (r.height / 2 - (e.clientY - r.top)) / m };
+}
+function drop(p, dx, dy) {
+  uniforms.uTrail.value[trailNext].set(p.x, p.y, dx, dy);
+  born[trailNext] = performance.now();
+  trailNext = (trailNext + 1) % 32;
+}
+const canvas = renderer.domElement;
+canvas.addEventListener('pointerdown', e => {
+  const used = [...fingers.values()].map(f => f.slot);
+  const slot = [0, 1, 2, 3, 4].find(i => !used.includes(i));
+  if (slot === undefined) return;
+  canvas.setPointerCapture(e.pointerId);
+  const p = toShader(e);
+  fingers.set(e.pointerId, { slot, ...p });
+  uniforms.uFinger.value[slot].set(p.x, p.y, uniforms.uFinger.value[slot].z);
+  drop(p, 0, 0);
+});
+canvas.addEventListener('pointermove', e => {
+  const f = fingers.get(e.pointerId);
+  if (!f) return;
+  if (uniforms.uFx.value === 4) {   // drag orbits the 3D camera
+    const q = toShader(e);
+    const turn = (id, delta) => { const el = $(id); el.value = Number(el.value) + delta; el.dispatchEvent(new Event('input')); };
+    turn('yaw', -(q.x - f.x) * 3); turn('pitch', -(q.y - f.y) * 2);
+    f.x = q.x; f.y = q.y;
+    return;
+  }
+  const p = toShader(e), dx = p.x - f.x, dy = p.y - f.y;
+  uniforms.uFinger.value[f.slot].x = p.x;
+  uniforms.uFinger.value[f.slot].y = p.y;
+  if (Math.hypot(dx, dy) > 0.025) {
+    const k = Math.min(1, 0.08 / Math.hypot(dx, dy));
+    drop(p, dx * k, dy * k);
+    f.x = p.x; f.y = p.y;
+  }
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  canvas.addEventListener(type, e => fingers.delete(e.pointerId));
+
+function updateTouch(now, dt) {
+  const held = new Set([...fingers.values()].map(f => f.slot));
+  uniforms.uFinger.value.forEach((v, i) => {
+    v.z += ((held.has(i) && uniforms.uFx.value !== 4 ? 1 : 0) - v.z) * Math.min(1, dt * (held.has(i) ? 10 : 3));
+  });
+  born.forEach((t, i) => uniforms.uAge.value[i] = Math.min((now - t) / 1000, 99));
+}
 
 // Draggable panel
 const panel = $('panel'), grip = $('grip');
@@ -280,7 +536,7 @@ function setClean(on) {
     // There, use Add to Home Screen for a full screen view.
     if (!navigator.maxTouchPoints) el.requestFullscreen?.().catch(() => {});
     keepAwake();
-    hint('Menu: tik linksboven of houd 1,5 sec vast');
+    hint('Menu: tik linksboven of houd 3 vingers vast');
   } else {
     hint('');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -295,19 +551,17 @@ function hint(text) {
   if (text) hintTimer = setTimeout(() => $('hint').textContent = '', 2500);
 }
 
-// Press and hold anywhere to bring the menu back
-let hold = null;
-const cancelHold = () => { clearTimeout(hold?.timer); hold = null; };
+// Hold three fingers for 1 second to bring the menu back
+const down = new Set();
+let holdTimer = null;
 addEventListener('pointerdown', e => {
-  cancelHold();
-  if (!e.isPrimary || !document.body.classList.contains('clean')) return;
-  hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => setClean(false), 1500) };
-});
-addEventListener('pointermove', e => {
-  if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 20) cancelHold();
-});
-addEventListener('pointerup', cancelHold);
-addEventListener('pointercancel', cancelHold);
+  down.add(e.pointerId);
+  if (down.size === 3 && document.body.classList.contains('clean'))
+    holdTimer = setTimeout(() => setClean(false), 1000);
+}, true);
+for (const type of ['pointerup', 'pointercancel'])
+  addEventListener(type, e => { down.delete(e.pointerId); if (down.size < 3) clearTimeout(holdTimer); }, true);
+
 addEventListener('contextmenu', e => e.preventDefault());
 
 $('clean').addEventListener('click', () => setClean(true));
@@ -326,7 +580,9 @@ document.addEventListener('visibilitychange', () => {
 // Accumulate time so changing speed never makes the image jump
 let last = performance.now();
 renderer.setAnimationLoop(now => {
-  uniforms.uTime.value += Math.min((now - last) / 1000, 0.1) * speed;
+  const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
+  uniforms.uTime.value += dt * speed;
+  updateTouch(now, dt);
   last = now;
   renderer.render(scene, camera);
 });
