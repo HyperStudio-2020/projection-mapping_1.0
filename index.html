@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Projection Mapping v1.8</title>
+<title>Projection Mapping v1.9</title>
 <style>
   [hidden] { display: none !important; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -53,8 +53,9 @@
   #chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   #chips button { padding: 6px 10px; background: #000; color: #fff; border: 1px solid #555; border-radius: 14px; font: inherit; }
   button.active { border-color: #fc0 !important; color: #fc0 !important; }
-  #layerbar { display: flex; gap: 6px; }
-  #layerbar button { flex: 1; padding: 8px 0; background: #000; color: #fff; border: 1px solid #555; border-radius: 6px; font: inherit; }
+  .layerrow { display: flex; gap: 6px; }
+  .caption { margin: 10px 0 4px; color: #aaa; }
+  .layerrow button { flex: 1; padding: 8px 0; background: #000; color: #fff; border: 1px solid #555; border-radius: 6px; font: inherit; }
   #solo { width: 20px; height: 20px; }
   #diag { position: fixed; left: 8px; bottom: 6px; color: #777; font-size: 14px; display: none; pointer-events: none; }
   body.output #diag { display: block; }
@@ -72,9 +73,20 @@
 <body>
 
 <div id="panel">
-  <div id="grip">⠿ Controls · v1.8</div>
-  <div id="layerbar"><button data-layer="0" class="active">Laag 1</button><button data-layer="1">Laag 2</button><button data-layer="2">Laag 3</button></div>
-  <div id="solorow" hidden><label><span>Alleen deze laag tonen (alleen hier)</span><input id="solo" type="checkbox" checked></label></div>
+  <div id="grip">⠿ Controls · v1.9</div>
+  <div id="showbox">
+  <div class="caption">Op het scherm</div>
+  <div class="layerrow" id="showbar"><button data-show="0" class="active">Toon 1</button><button data-show="1">Toon 2</button><button data-show="2">Toon 3</button></div>
+  <div><label for="brkstyle">Overgang</label>
+  <select autocomplete="off" id="brkstyle"><option value="12" selected>Vloeiend faden</option><option value="13">Direct wisselen</option><option value="0">Afbrokkelen</option><option value="1">Krimpen</option><option value="2">Wegwaaien</option><option value="3">Oplossen</option><option value="4">Verbranden</option><option value="5">Jaloezieën</option><option value="6">Cirkels</option><option value="7">Draaiende tegels</option><option value="8">Vloeibaar</option><option value="9">Pixels</option><option value="10">Glitch</option><option value="11">Zoom erdoorheen</option></select></div>
+  <div><label>Duur (sec) <output></output></label>
+  <input id="brkdur" type="range" autocomplete="off" min="0" max="12" step="0.1" value="2"></div>
+  <div><label for="brkorder">Volgorde</label>
+  <select autocomplete="off" id="brkorder"><option value="3" selected>Vanuit het midden</option><option value="0">Willekeurig</option><option value="1">Van boven</option><option value="2">Van links</option><option value="4">Vanaf de randen</option><option value="5">Raam voor raam</option></select></div>
+  </div>
+  <div class="caption">Instellingen aanpassen van</div>
+  <div class="layerrow" id="layerbar"><button data-layer="0" class="active">Laag 1</button><button data-layer="1">Laag 2</button><button data-layer="2">Laag 3</button></div>
+  <div id="solorow"><label><span>Voorbeeld van deze laag (alleen op dit scherm)</span><input id="solo" type="checkbox"></label></div>
   <div class="row"><button id="wipeall">Wis tekening en effecten</button></div>
   <details id="favsec" open><summary>★ Favorieten</summary>
   <div class="row"><button id="favedit">Sterren aanpassen</button><button id="favonly">Alleen favorieten</button></div>
@@ -128,6 +140,8 @@
   <input id="inset" type="range" autocomplete="off" min="0" max="0.08" step="0.001" value="0.005"></div>
   <div><label for="edge">Rand</label>
   <select autocomplete="off" id="edge"><option value="0">Omtrek van gebouw</option><option value="1">Ramen</option><option value="2" selected>Beide</option></select></div>
+  <div><label>Ademen van de gebouwen <output></output></label>
+  <input id="breathe" type="range" autocomplete="off" min="0" max="1" step="0.01" value="0"></div>
   <div><label>Extra A <output></output></label>
   <input id="a" type="range" autocomplete="off" min="0" max="1" step="0.01" value="0.5"></div>
   <div><label>Extra B <output></output></label>
@@ -273,17 +287,10 @@
   <div><label>3D renderkwaliteit <output></output></label>
   <input id="ss" type="range" autocomplete="off" min="0.5" max="2" step="0.05" value="1"></div>
   </details>
-  <details id="secT"><summary>Lagen en overgangen</summary>
-  <div><label for="layers">Aantal lagen</label>
-  <select autocomplete="off" id="layers"><option value="1">1 (erachter is zwart)</option><option value="2" selected>2 lagen</option><option value="3">3 lagen</option></select></div>
-  <div><label for="brkstyle">Overgangseffect</label>
-  <select autocomplete="off" id="brkstyle"><option value="0" selected>Afbrokkelen</option><option value="1">Krimpen</option><option value="2">Wegwaaien</option><option value="3">Oplossen</option><option value="4">Verbranden</option><option value="5">Jaloezieën</option><option value="6">Cirkels</option><option value="7">Draaiende tegels</option><option value="8">Vloeibaar</option><option value="9">Pixels</option><option value="10">Glitch</option><option value="11">Zoom erdoorheen</option></select></div>
-  <div class="row"><button id="brknow">Overgang nu</button><button id="brkfix">Terug naar laag 1</button></div>
-  <div><label for="brkorder">Volgorde van de overgang</label>
-  <select autocomplete="off" id="brkorder"><option value="0">Willekeurig</option><option value="1">Van boven</option><option value="2">Van links</option><option value="3" selected>Vanuit het midden</option><option value="4">Vanaf de randen</option><option value="5">Raam voor raam</option></select></div>
-  <div><label>Duur van de spreiding (sec) <output></output></label>
-  <input id="brkdur" type="range" autocomplete="off" min="0" max="12" step="0.1" value="2.5"></div>
-  <div><label>Automatische overgang (sec, 0 = uit) <output></output></label>
+  <details id="secT"><summary>Breken en automatisch</summary>
+  <div><label for="layers">Breken en automatisch lopen door</label>
+  <select autocomplete="off" id="layers"><option value="1">Laag 1 en zwart</option><option value="2" selected>Laag 1 en 2</option><option value="3">Laag 1, 2 en 3</option></select></div>
+  <div><label>Automatisch wisselen elke (sec, 0 = uit) <output></output></label>
   <input id="brkauto2" type="range" autocomplete="off" min="0" max="120" step="1" value="0"></div>
   <div><label>Stukgrootte <output></output></label>
   <input id="shard" type="range" autocomplete="off" min="0.03" max="0.3" step="0.005" value="0.08"></div>
@@ -412,7 +419,7 @@
 <div id="fpsbox"></div>
 <div id="hint"></div>
 <div id="diag"></div>
-<div id="wait">Wachten op het bedieningsvenster… (v1.8)<br>Houd de bediening open in een tweede Safari-venster.</div>
+<div id="wait">Wachten op het bedieningsvenster… (v1.9)<br>Houd de bediening open in een tweede Safari-venster.</div>
 <div class="corner"></div><div class="corner"></div><div class="corner"></div><div class="corner"></div>
 <div id="error"></div>
 
@@ -439,7 +446,7 @@ uniform int uBound, uLayer, uBack, uBrkstyle;
 uniform float uShard, uBackscale, uBloom;
 uniform sampler2D uBreak;
 uniform sampler2D uL0, uL1, uL2;
-uniform int uLayers, uSolo, uTop;
+uniform int uNext, uSolo, uTop;
 int gPat;
 uniform float uMscale, uMx, uMy, uA, uB;
 uniform int uEdge, uClip, uOrtho;
@@ -1013,26 +1020,24 @@ void main() {
 #else
 
 vec3 layerColor(int i, vec2 sc) {
-  if (i >= uLayers) return vec3(0);
+  if (i > 2) return vec3(0);
   vec2 uv = sc * min(uRes.x, uRes.y) / uRes + 0.5;
   if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec3(0);
   if (i == 0) return texture2D(uL0, uv).rgb;
   if (i == 1) return texture2D(uL1, uv).rgb;
   return texture2D(uL2, uv).rgb;
 }
-int cycleCount() { return uLayers < 2 ? 2 : uLayers; }
-int nextLayer(int l) { return l + 1 >= cycleCount() ? 0 : l + 1; }
-// x = visible layer of a cell, y = progress towards the next one
-vec2 cellState(vec2 cell) {
+// x = layer of a cell, y = progress, z = layer it is going to (3 = black)
+vec3 cellState(vec2 cell) {
   vec4 t = texture2D(uBreak, (clamp(cell + 32.0, 0.0, 63.0) + 0.5) / 64.0);
-  return vec2(floor(t.r * 255.0 + 0.5), t.g);
+  return vec3(floor(t.r * 255.0 + 0.5), t.g, floor(t.b * 255.0 + 0.5));
 }
-float smoothProgress(vec2 sc, float level) {
+float smoothProgress(vec2 sc, float level, float target) {
   vec2 g = sc / uShard - 0.5, i = floor(g), f = smoothstep(0.0, 1.0, fract(g));
   float v[4];
   for (int k = 0; k < 4; k++) {
-    vec2 c = cellState(i + vec2(mod(float(k), 2.0), floor(float(k) / 2.0)));
-    v[k] = c.x == level ? c.y : (c.x == float(nextLayer(int(level))) ? 1.0 : 0.0);
+    vec3 c = cellState(i + vec2(mod(float(k), 2.0), floor(float(k) / 2.0)));
+    v[k] = c.x == level && c.z == target ? c.y : (c.x == target ? 1.0 : 0.0);
   }
   return mix(mix(v[0], v[1], f.x), mix(v[2], v[3], f.x), f.y);
 }
@@ -1041,8 +1046,8 @@ vec3 composite(vec2 screen) {
   if (uSolo >= 0) return layerColor(uSolo, screen);
   float g = uShard;
   vec2 cell = floor(screen / g), f = fract(screen / g) - 0.5;
-  vec2 st = cellState(cell);
-  int lv = int(st.x), nx = nextLayer(lv);
+  vec3 st = cellState(cell);
+  int lv = int(st.x), nx = int(st.z);
   float t = uTime;
 
   if (uBrkstyle == 0 || uBrkstyle == 2) {      // loose pieces that turn and travel
@@ -1050,7 +1055,7 @@ vec3 composite(vec2 screen) {
     for (int k = 0; k < 11; k++) for (int side = -1; side <= 1; side++) {
       vec2 perp = vec2(-dir.y, dir.x);
       vec2 c = floor((screen - dir * float(k) * g + perp * float(side) * g * 0.75) / g);
-      vec2 cs = cellState(c);
+      vec3 cs = cellState(c);
       if (cs.y <= 0.004 || cs.y >= 0.996) continue;
       vec2 h = hash2(c);
       vec2 centre = (c + 0.5) * g;
@@ -1063,6 +1068,7 @@ vec3 composite(vec2 screen) {
   }
 
   float p = st.y;
+  if (uBrkstyle >= 12) return mix(layerColor(lv, screen), layerColor(nx, screen), smoothstep(0.0, 1.0, p));
   if (uBrkstyle == 1) return max(abs(f.x), abs(f.y)) < 0.5 * (1.0 - p) ? layerColor(lv, (cell + 0.5) * g + f * g / max(1.0 - p, 0.01)) : layerColor(nx, screen);
   if (uBrkstyle == 7) {
     float w = abs(cos(p * 3.14159));
@@ -1076,15 +1082,15 @@ vec3 composite(vec2 screen) {
   if (uBrkstyle == 6) return length(f) < p * 0.73 ? layerColor(nx, screen) : layerColor(lv, screen);
 
   // effects with soft borders between the cells: use the level of the neighbourhood that is moving
-  float base = st.x;
+  float from = st.x, to = st.z;
   if (p <= 0.0) {
     for (int k = 0; k < 4; k++) {
-      vec2 c = cellState(floor(screen / g - 0.5) + vec2(mod(float(k), 2.0), floor(float(k) / 2.0)));
-      if (c.y > 0.0 && float(nextLayer(int(c.x))) == st.x) base = c.x;
+      vec3 c = cellState(floor(screen / g - 0.5) + vec2(mod(float(k), 2.0), floor(float(k) / 2.0)));
+      if (c.y > 0.0) { if (c.z == st.x) { from = c.x; to = st.x; } else if (c.x == st.x) to = c.z; }
     }
   }
-  p = smoothProgress(screen, base);
-  lv = int(base); nx = nextLayer(lv);
+  p = smoothProgress(screen, from, to);
+  lv = int(from); nx = int(to);
   if (p <= 0.001) return layerColor(lv, screen);
   if (p >= 0.999) return layerColor(nx, screen);
   float bell = sin(p * 3.14159);
@@ -1123,7 +1129,7 @@ void main() {
   float wall = min(1.0, m.r + m.g);
   float paint = texture2D(uPaint, gl_FragCoord.xy / uRes).r;
   vec3 col = composite(screen);
-  if (uLayer == 14 && paint > 0.5) col = layerColor(nextLayer(int(cellState(floor(screen / uShard)).x)), screen);
+  if (uLayer == 14 && paint > 0.5) col = layerColor(uNext, screen);
   col = min(col * 1.0, 1.0);
   for (int i = 0; i < NF; i++) {
     float d = length(screen - uFinger[i].xy) / uGlowsize;
@@ -1192,7 +1198,7 @@ const uniforms = {
   uScale: { value: 1 }, uHue: { value: 0 }, uSpread: { value: 0 },
   uSat: { value: 1 }, uWidth: { value: 0.08 },
   uPattern: { value: 0 }, uFx: { value: 4 }, uScene: { value: null }, uMask: { value: null }, uMaskMode: { value: 0 }, uMscale: { value: 1 }, uMx: { value: 0 }, uMy: { value: 0 }, uMirror: { value: 0 }, uMask2: { value: null }, uMask3: { value: null }, uMask4: { value: null }, uPaint: { value: null },
-  uBound: { value: 0 }, uLayer: { value: 2 }, uBack: { value: -1 }, uL0: { value: null }, uL1: { value: null }, uL2: { value: null }, uLayers: { value: 2 }, uSolo: { value: -1 }, uTop: { value: 1 }, uBrkstyle: { value: 0 }, uBreak: { value: null }, uEdge: { value: 2 }, uClip: { value: 1 }, uOrtho: { value: 0 }, uPhase: { value: 0 },
+  uBound: { value: 0 }, uLayer: { value: 2 }, uBack: { value: -1 }, uL0: { value: null }, uL1: { value: null }, uL2: { value: null }, uNext: { value: 1 }, uSolo: { value: -1 }, uTop: { value: 1 }, uBrkstyle: { value: 0 }, uBreak: { value: null }, uEdge: { value: 2 }, uClip: { value: 1 }, uOrtho: { value: 0 }, uPhase: { value: 0 },
   uTrail: { value: Array.from({ length: 48 }, () => new THREE.Vector4()) },
   uAge: { value: new Array(48).fill(99) },
   uFinger: { value: Array.from({ length: 24 }, () => new THREE.Vector3()) }
@@ -1282,7 +1288,7 @@ for (const el of [...document.querySelectorAll('#panel input[type=range], #panel
 const live = { release: 3, spin: 0, pulserate: 2, cycle: 0, hue: 0.52, rot: 0, yaw: 0.6, autoyaw: 0 };
 let yawAngle = 0;
 let spinAngle = 0, huePhase = 0;
-const jsOnly = ['brkdur', 'brkauto2', 'trail', 'mix', 'morph', 'morphspeed', 'odsize', 'ovar', 'oscatter', 'ospace', 'olife', 'ospin', 'fill', 'laz', 'lel', 'lint', 'amb', 'rim', 'spec', 'fog', 'ss',
+const jsOnly = ['breathe', 'brkdur', 'brkauto2', 'trail', 'mix', 'morph', 'morphspeed', 'odsize', 'ovar', 'oscatter', 'ospace', 'olife', 'ospin', 'fill', 'laz', 'lel', 'lint', 'amb', 'rim', 'spec', 'fog', 'ss',
   'brkspeed', 'brkauto', 'brkheal', 'bop', 'bstream', 'btin', 'btout', 'bspace', 'bjit', 'bscat', 'bvel', 'bang', 'tx', 'ty', 'ts', 'tsx', 'tsy', 'trot', 'bsize', 'bsoft', 'bfade', 'bsym', 'quality', 'count', 'objsize', 'heal', 'gravity', 'margin', 'tall', 'maxobj'];
 let ctx = null;                          // values of a background layer while it renders
 const str = id => ctx && id in ctx ? ctx[id] : $(id).value;
@@ -1341,7 +1347,7 @@ const onlyFx = {
 // Names of the extra sliders for each pattern
 const extras = {
   0: ['Ringdichtheid', 'Vormafstand'], 1: ['Onrust', 'Kerngrootte'], 2: ['Verdraaiing', 'Detail'], 3: ['Golfsnelheid', 'Perspectief'],
-  4: ['Hoogteverschil', 'Knippersnelheid'], 5: ['Vliegsnelheid', 'Ringdikte'], 6: ['Ademen', 'Onderlinge afstand'],
+  4: ['Hoogteverschil', 'Knippersnelheid'], 5: ['Vliegsnelheid', 'Ringdikte'], 6: ['-', 'Onderlinge afstand'],
   7: ['Beweging', 'Onderlinge afstand'], 8: ['Wind', 'Onderlinge afstand'], 9: ['Loopsnelheid', 'Onderlinge afstand'],
   10: ['Drijfsnelheid', 'Onderlinge afstand'], 11: ['Stuiteren / snelheid', 'Tollen'],
   12: ['Lijndichtheid', 'Golving', 'Reikwijdte', 'Snelheid en richting', 'Lijndikte', 'Flikkeren'],
@@ -1361,17 +1367,19 @@ const extras = {
 };
 const boundMap = (() => { try { return JSON.parse(localStorage.getItem('projection-bounds')) || {}; } catch { return {}; } })();
 let lastPattern = null;
-const LAYER_IDS = ['pattern', 'speed', 'scale', 'sat', 'hue', 'spread', 'width', 'bound', 'edge', 'a', 'b', 'e1', 'e2', 'e3', 'e4', 'rot', 'sym', 'warp', 'bright', 'posx', 'posy', 'spin', 'pulse', 'pulserate', 'cycle',
+const LAYER_IDS = ['breathe', 'pattern', 'speed', 'scale', 'sat', 'hue', 'spread', 'width', 'bound', 'edge', 'a', 'b', 'e1', 'e2', 'e3', 'e4', 'rot', 'sym', 'warp', 'bright', 'posx', 'posy', 'spin', 'pulse', 'pulserate', 'cycle',
   'density', 'shape', 'twist', 'cols', 'rows', 'depth', 'height', 'block', 'win', 'lights', 'mirror', 'yaw', 'pitch', 'autoyaw', 'proj', 'prop', 'prop2', 'mix', 'count', 'objsize', 'heal', 'gravity', 'behave', 'collide', 'margin', 'tall',
   'morph', 'morphspeed', 'style', 'fill', 'laz', 'lel', 'lint', 'amb', 'rim', 'spec', 'fog', 'bloom'];
 let active = 0;                          // layer being edited
+let ready = false;                       // true once the layers exist
 function showRelevant() {
   const n = Number($('pattern').value);
   if (n !== lastPattern) { $('bound').value = boundMap[n] ?? 0; lastPattern = n; }
-  const allowed = ORBIT.includes(n) ? [...Array(23).keys()] : n === 11 ? [...SCREEN_FX, ...OBJECT_FX, 10, 11]
-                : n === 26 ? [...SCREEN_FX, ...OBJECT_FX] : n === 4 ? [...SCREEN_FX, 4] : SCREEN_FX;
+  const shown = typeof frontLayer === 'function' && ready && frontLayer() !== active ? Number(layers[frontLayer()].values.pattern) : n;
+  const allowed = ORBIT.includes(shown) ? [...Array(23).keys()] : shown === 11 ? [...SCREEN_FX, ...OBJECT_FX, 10, 11]
+                : shown === 26 ? [...SCREEN_FX, ...OBJECT_FX] : shown === 4 ? [...SCREEN_FX, 4] : SCREEN_FX;
   for (const o of $('fx').options) o.hidden = o.disabled = !allowed.includes(Number(o.value));
-  if (!active && !allowed.includes(Number($('fx').value))) $('fx').value = n === 11 || n === 26 ? '5' : '0';
+  if (!active && !allowed.includes(Number($('fx').value))) $('fx').value = shown === 11 || shown === 26 ? '5' : '0';
   const fx = Number($('fx').value);
   uniforms.uPattern.value = n; uniforms.uFx.value = fx;
   for (const id of ['mask', 'edge', 'clip', 'proj', 'bound', 'layer', 'brkstyle', 'style'])
@@ -1384,11 +1392,14 @@ function showRelevant() {
     if (['hue', 'spread', 'cycle'].includes(id)) show = Number($('sat').value) > 0;
     if (id === 'prop') show = PARTS.includes(n) && (n === 11 || n === 26 || fx === 10);
     if (id === 'b' && n === 20) show = false;
+    if (id === 'breathe') show = n === 6;
+    if (id === 'a' && n === 6) show = false;
+    if (id === 'brkorder') show = Number($('brkstyle').value) < 12;
     if (id === 'bzoom') show = Number($('layer').value) === 3;
     if (MATERIAL.includes(id)) show = PARTS.includes(n);
     if (OBJDRAW.includes(id)) show = PARTS.includes(n) && n !== 26 && fx === 10;
     if (id === 'bang') show = Number($('brush').value) === 5;
-    if (active && !LAYER_IDS.includes(id) && id !== 'rebuild' && !el.closest('#secT, #secP')) show = false;
+    if (active && !LAYER_IDS.includes(id) && id !== 'rebuild' && !el.closest('#secT, #secP, #showbox')) show = false;
     for (const part of parts) part.hidden = !show;
   }
   for (const d of document.querySelectorAll('#panel details')) {
@@ -1535,28 +1546,56 @@ function fadePaint(dt) {
   ink.fillStyle = `rgba(0,0,0,${alpha})`; ink.fillRect(0, 0, 800, 600); paintTex.needsUpdate = true;
 }
 
-// Transitions: every cell of a 64 x 64 grid shows one layer and can move on to the next
-const level = new Uint8Array(4096), prog = new Float32Array(4096), cellMode = new Uint8Array(4096),
-  wait = new Float32Array(4096), age = new Float32Array(4096), stay = new Uint8Array(4096);
+// Transitions: every cell of a 64 x 64 grid shows a layer and can move to another one.
+// `base` is the layer on screen; broken pieces fall away to the next one and come back.
+const BLACK = 3;
+let base = 0, moving = false;
+const level = new Uint8Array(4096), dest = new Uint8Array(4096), prog = new Float32Array(4096), wait = new Float32Array(4096),
+  rate = new Float32Array(4096), age = new Float32Array(4096), active_ = new Uint8Array(4096), stay = new Uint8Array(4096);
 const brkTex = new THREE.DataTexture(new Uint8Array(4096 * 4), 64, 64);
 brkTex.magFilter = brkTex.minFilter = THREE.NearestFilter;
 uniforms.uBreak.value = brkTex;
-const layerTotal = () => Math.max(2, Number($('layers').value));
+const layerTotal = () => Number($('layers').value);
+function nextOf(l) {                       // where breaking a piece of layer l leads
+  if (layerTotal() === 1) return l === base ? BLACK : base;
+  return l === BLACK ? base : (l + 1) % layerTotal();
+}
 const cellIndex = (ix, iy) => Math.max(0, Math.min(63, iy + 32)) * 64 + Math.max(0, Math.min(63, ix + 32));
-function start(i, delay, keep) {
-  if (cellMode[i]) return;
-  cellMode[i] = 1; wait[i] = -delay; stay[i] = keep ? 1 : 0;
+function writeCell(i) {
+  brkTex.image.data[i * 4] = level[i];
+  brkTex.image.data[i * 4 + 1] = Math.round(prog[i] * 255);
+  brkTex.image.data[i * 4 + 2] = dest[i];
+  brkTex.needsUpdate = true;
+}
+function settle(i, l) {                    // show layer l at once
+  level[i] = dest[i] = l; prog[i] = 0; active_[i] = 0; age[i] = 0; writeCell(i);
+}
+function start(i, to, delay, speed, keep) {
+  const style = num('brkstyle');
+  stay[i] = keep ? 1 : 0;
+  if (style === 13 && delay <= 0) return settle(i, to);
+  if (active_[i]) {
+    if (dest[i] === to) return;
+    if (level[i] === to) { level[i] = dest[i]; prog[i] = 1 - prog[i]; }      // turn around smoothly
+    else { if (prog[i] > .5) level[i] = dest[i]; prog[i] = 0; }
+  } else if (level[i] === to) return;
+  dest[i] = to; active_[i] = 1; wait[i] = -delay; rate[i] = speed; writeCell(i);
 }
 function breakAt(p) {
-  const g = num('shard'), r = num('radius') * .45;
+  const g = num('shard'), r = num('radius') * .45, speed = num('brkspeed');
   for (let ix = Math.floor((p.x - r) / g); ix <= Math.floor((p.x + r) / g); ix++)
-    for (let iy = Math.floor((p.y - r) / g); iy <= Math.floor((p.y + r) / g); iy++)
-      if (Math.hypot((ix + .5) * g - p.x, (iy + .5) * g - p.y) < r + g / 2) start(cellIndex(ix, iy), Math.random() * .25, false);
+    for (let iy = Math.floor((p.y - r) / g); iy <= Math.floor((p.y + r) / g); iy++) {
+      const i = cellIndex(ix, iy);
+      if (!active_[i] && Math.hypot((ix + .5) * g - p.x, (iy + .5) * g - p.y) < r + g / 2) start(i, nextOf(level[i]), Math.random() * .2, speed, false);
+    }
 }
-function transitionAll() {
-  const g = num('shard'), order = num('brkorder'), dur = num('brkdur'), min = Math.min(view.w, view.h), W = view.w / min, H = view.h / min;
-  const mh = maskSize();
+function showLayer(to) {                   // bring a layer on screen with the chosen transition
+  base = to; autoTrans = 0;
+  const style = num('brkstyle'), g = num('shard'), order = num('brkorder'), dur = num('brkdur'),
+    min = Math.min(view.w, view.h), W = view.w / min, H = view.h / min, mh = maskSize();
   for (let iy = -32; iy < 32; iy++) for (let ix = -32; ix < 32; ix++) {
+    const i = cellIndex(ix, iy);
+    if (style >= 12) { start(i, to, 0, 1 / Math.max(.05, dur), true); continue; }
     const x = (ix + .5) * g, y = (iy + .5) * g;
     const px = Math.floor(((x - val('mx')) / (mh * 4 / 3) + .5) * MW), py = Math.floor(((y - val('my')) / mh + .5) * MH);
     const inMask = px >= 0 && py >= 0 && px < MW && py < MH, n = py * MW + px;
@@ -1566,56 +1605,61 @@ function transitionAll() {
     if (order === 3) o = Math.hypot(x, y) / (Math.hypot(W, H) / 2);
     if (order === 4) o = inMask ? Math.min(dOut[n], dWin[n]) / 90 : 0;
     if (order === 5) o = inMask && tex2.image.data[n * 4 + 2] ? (tex2.image.data[n * 4 + 2] - 1) / 14 : 1.05;
-    start(cellIndex(ix, iy), Math.max(0, Math.min(1.1, o)) * dur + Math.random() * .08, true);
+    start(i, to, Math.max(0, Math.min(1.1, o)) * dur + Math.random() * .08, num('brkspeed'), true);
   }
+  markShown();
 }
-function repair() {
-  level.fill(0); prog.fill(0); cellMode.fill(0); brkTex.image.data.fill(0); brkTex.needsUpdate = true;
+function markShown() {
+  document.querySelectorAll('#showbar button').forEach(b => b.classList.toggle('active', Number(b.dataset.show) === base));
+  showRelevant();
+}
+function repair() {                        // drop all broken pieces
+  for (let i = 0; i < 4096; i++) settle(i, base);
+  moving = false;
 }
 let autoWait = 0, autoTrans = 0;
 function updateBreak(dt) {
-  const auto = num('brkauto'), speed = num('brkspeed'), heal = num('brkheal'), g = num('shard'), every = num('brkauto2'), total = layerTotal();
-  if (every && !isOutput && (autoTrans += dt) > every) { autoTrans = 0; transitionAll(); send({ t: 'now' }); }
+  const auto = num('brkauto'), heal = num('brkheal'), g = num('shard'), every = num('brkauto2');
+  if (every && !isOutput && (autoTrans += dt) > every) {
+    const to = (base + 1) % Math.max(2, layerTotal()), goal = layerTotal() === 1 && to === 1 ? BLACK : to;
+    showLayer(base === BLACK ? 0 : goal); send({ t: 'goto', to: base });
+  }
   if (auto > 0) {
     autoWait += dt * auto * 40;
     const m = Math.min(view.w, view.h);
     for (; autoWait > 1; autoWait--) {
-      const x = (Math.random() - .5) * view.w / m, y = (Math.random() - .5) * view.h / m;
-      start(cellIndex(Math.floor(x / g), Math.floor(y / g)), 0, false);
+      const x = (Math.random() - .5) * view.w / m, y = (Math.random() - .5) * view.h / m, i = cellIndex(Math.floor(x / g), Math.floor(y / g));
+      if (!active_[i]) start(i, nextOf(level[i]), 0, num('brkspeed'), false);
     }
   }
-  let changed = false;
   for (let i = 0; i < 4096; i++) {
-    if (level[i] >= total) { level[i] = 0; changed = true; }
-    if (!cellMode[i]) {
-      if (level[i] && !stay[i] && heal && (age[i] += dt) > heal) { cellMode[i] = 2; level[i]--; prog[i] = 1; wait[i] = 0; }
-      else if (!changed) continue;
-    } else if (cellMode[i] === 1) {
+    if (active_[i]) {
       if ((wait[i] += dt) < 0) continue;
-      prog[i] += dt * speed;
-      if (prog[i] >= 1) { level[i] = (level[i] + 1) % total; prog[i] = 0; cellMode[i] = 0; age[i] = 0; }
-    } else {
-      prog[i] -= dt * speed;
-      if (prog[i] <= 0) { prog[i] = 0; cellMode[i] = 0; age[i] = 0; }
-    }
-    brkTex.image.data[i * 4] = level[i];
-    brkTex.image.data[i * 4 + 1] = Math.round(prog[i] * 255);
-    changed = true;
+      if (num('brkstyle') === 13) { settle(i, dest[i]); continue; }
+      prog[i] += dt * rate[i];
+      if (prog[i] >= 1) settle(i, dest[i]); else writeCell(i);
+    } else if (level[i] !== base && !stay[i] && heal && (age[i] += dt) > heal) start(i, base, 0, num('brkspeed'), true);
   }
-  if (changed) brkTex.needsUpdate = true;
 }
-let moving = false;                        // is any piece in transition?
 function visibleLayers() {                 // only render what can be seen
-  const set = new Set([0]), total = layerTotal(), count = Number($('layers').value);
-  set.clear();
+  const set = new Set();
   moving = false;
   for (let i = 0; i < 4096; i++) {
     set.add(level[i]);
-    if (prog[i] > 0) moving = true;
-    if (prog[i] > 0) set.add((level[i] + 1) % total);
+    if (active_[i]) { set.add(dest[i]); moving = true; }
   }
-  if (Number($('layer').value) === 14) for (const l of [...set]) set.add((l + 1) % total);
-  return [...set].filter(l => l < count);
+  if (Number($('layer').value) === 14) set.add(nextOf(base));
+  return [...set].filter(l => l < BLACK).sort();
+}
+// the layer that fingers work on: what is on screen (or the preview), not the one being edited
+function frontLayer() {
+  if (!isOutput && $('solo').checked) return active;
+  return base < BLACK ? base : 0;
+}
+function onFront(fn) {
+  const front = frontLayer(), was = ctx;
+  if (front !== active) ctx = layers[front].values;
+  try { return fn(); } finally { ctx = was; }
 }
 
 // Effects of one finger; also used by the output window
@@ -1685,11 +1729,13 @@ const canvas = renderer.domElement;
 const raw = new Map();
 let cameraMode = false;
 function orbitBy(dx, dy) {
+  const front = frontLayer();
   const turn = (id, delta) => {
-    const el = $(id);
-    let v = Number(el.value) + delta;
+    const el = $(id), values = front === active ? null : layers[front].values;
+    let v = Number(values ? values[id] : el.value) + delta;
     if (id === 'yaw') v = Math.atan2(Math.sin(v), Math.cos(v));
-    el.value = v; el.dispatchEvent(new Event('input'));
+    if (values) values[id] = String(Math.max(Number(el.min), Math.min(Number(el.max), v)));
+    else { el.value = v; el.dispatchEvent(new Event('input')); }
   };
   turn('yaw', -dx * 3); turn('pitch', -dy * 2);
 }
@@ -1708,7 +1754,7 @@ function release(id) {
 canvas.addEventListener('pointerdown', e => {
   if (isOutput) return;
   canvas.setPointerCapture(e.pointerId);
-  const orbit = [4, ...ORBIT].includes(val('pattern'));
+  const orbit = [4, ...ORBIT].includes(onFront(() => val('pattern')));
   raw.set(e.pointerId, { p: toShader(e), on: false });
   if (orbit && raw.size >= 3) { cameraMode = true; for (const id of raw.keys()) release(id); return; }
   if (cameraMode || val('fx') === 4) return;
@@ -1737,8 +1783,11 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
   });
 $('bclear').onclick = () => { clearPaint(); send({ t: 'clear' }); };
 $('bundo').onclick = () => { undo(); send({ t: 'undo' }); };
-$('brkfix').onclick = () => { repair(); send({ t: 'repair' }); };
-$('brknow').onclick = () => { transitionAll(); send({ t: 'now', order: 1 }); };
+document.querySelectorAll('#showbar button').forEach(b => b.onclick = () => {
+  $('solo').checked = false;
+  const to = Number(b.dataset.show);
+  showLayer(to); send({ t: 'goto', to });
+});
 $('wipeall').onclick = () => { wipe(); send({ t: 'wipe' }); };
 
 function updateTouch(now, dt) {
@@ -1781,7 +1830,7 @@ function setClean(on) {
     // There, use Add to Home Screen for a full screen view.
     if (!navigator.maxTouchPoints) el.requestFullscreen?.().catch(() => {});
     keepAwake();
-    hint(`Menu: tik met ${is3D(val('pattern')) ? 4 : 3} vingers, of linksboven`);
+    hint(`Menu: tik met ${is3D(onFront(() => val('pattern'))) ? 4 : 3} vingers, of linksboven`);
   } else {
     hint('');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -1814,7 +1863,7 @@ for (const type of ['pointerup', 'pointercancel'])
     if (!down.delete(e.pointerId)) return;
     if (type === 'pointercancel') tap.moved = true;
     if (!down.size && tap.count >= 5 && !tap.moved && e.timeStamp - tap.start < 800) { wipe(); send({ t: 'wipe' }); return; }
-    if (!down.size && tap.count === (is3D(val('pattern')) ? 4 : 3) && !tap.moved && e.timeStamp - tap.start < 800 &&
+    if (!down.size && tap.count === (is3D(onFront(() => val('pattern'))) ? 4 : 3) && !tap.moved && e.timeStamp - tap.start < 800 &&
         document.body.classList.contains('clean')) setClean(false);
   }, true);
 
@@ -1848,7 +1897,8 @@ const snapshot = () => {
 };
 function apply(values) {
   editLayer(0);
-  wipe(); send({ t: 'wipe' });
+  $('solo').checked = false;
+  base = 0; wipe(); send({ t: 'reset' }); markShown();
   for (const id of presetIds) {
     $(id).value = values[id] ?? defaults[id];
     $(id).dispatchEvent(new Event($(id).tagName === 'SELECT' ? 'change' : 'input'));
@@ -1864,9 +1914,9 @@ const builtin = {
   'Gevel groeit': { pattern: '11', fx: '5', behave: '1', prop: 'tree', count: '140', objsize: '1.2' },
   'Ramen strooien': { pattern: '11', fx: '5', behave: '2', edge: '1', prop: 'block', count: '200', objsize: '0.6' },
   'Lichtlijnen': { pattern: '15', fx: '0' },
-  'Wereld breekt open': { pattern: '6', fx: '22', style: '2', layers: '3' },
+  'Wereld breekt open': { pattern: '6', fx: '22', brkstyle: '0', style: '2', layers: '3' },
   'Drie werelden': { pattern: '24', fx: '22', brkstyle: '4', layers: '3', extra: [{ pattern: '32', style: '3', sat: '0.8' }, { pattern: '18' }] },
-  'Gevel breekt open': { pattern: '24', fx: '22', sat: '0.9', extra: [{ pattern: '23', sat: '0.9' }, { pattern: '18' }] },
+  'Gevel breekt open': { pattern: '24', fx: '22', brkstyle: '2', sat: '0.9', extra: [{ pattern: '23', sat: '0.9' }, { pattern: '18' }] },
   'Kwallen in neon': { pattern: '33', fx: '4', style: '6', bloom: '1.4', sat: '0.8', count: '30' },
   'Koraalrif studio': { pattern: '32', fx: '4', style: '3', fog: '0.35', bloom: '0.3', count: '25' },
   'Tekenen met licht': { pattern: '2', fx: '20', layer: '2', sat: '0.9' },
@@ -2507,7 +2557,15 @@ function groundAt(s) {                    // shader coordinates -> point on the 
   return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
 }
 
-function paint(s) { paintObjects(s); layers[active].objects = objects; }
+function paint(s) {
+  const front = frontLayer();
+  onFront(() => {
+    if (front !== active) objects = layers[front].objects;
+    paintObjects(s);
+    layers[front].objects = objects;
+  });
+  objects = layers[active].objects;
+}
 function paintObjects(s) {                       // draw or erase with one finger
   const n = val('pattern'), fx = val('fx');
   if (!PARTS.includes(n) || n === 26) return;
@@ -2516,7 +2574,7 @@ function paintObjects(s) {                       // draw or erase with one finge
     return;
   }
   if (fx !== 10 || objects.length >= val('maxobj')) return;
-  const kind = chooseKind($('prop').value), scatter = num('oscatter');
+  const kind = chooseKind(str('prop')), scatter = num('oscatter');
   s = { x: s.x + rnd(scatter, -scatter), y: s.y + rnd(scatter, -scatter) };
   const dress = o => {
     o.mult = num('odsize') * Math.max(.1, 1 + num('ovar') * rnd(.9, -.9));
@@ -2613,7 +2671,7 @@ function updateWorld(rdt, touchable) {
     const sway = o.kind === 'tree' ? Math.sin(clock * 1.5 + o.h * 9) * .12 * extraA : 0;
     const bob = o.kind === 'animal' ? Math.abs(Math.sin(clock * 6 + o.h * 9)) * .05
       : ['cloud', 'ring', 'balloon', 'jelly'].includes(o.kind) ? Math.sin(clock + o.h * 9) * .15 : 0;
-    const breathe = o.kind === 'building' && !falling ? 1 + .24 * extraA * Math.sin(clock * 2 + o.h * 6.28)
+    const breathe = o.kind === 'building' && !falling ? 1 + .24 * val('breathe') * Math.sin(clock * 2 + o.h * 6.28)
       : n === 28 ? 1.2 + 2 * extraA * (.5 + .5 * Math.sin(Math.hypot(o.home.x, o.home.z) * 1.3 - clock * 3)) : 1;
     const q = new THREE.Quaternion().setFromAxisAngle(UP, o.yaw);
     if (o.tumble) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), o.tumble));
@@ -2713,6 +2771,7 @@ function renderWorld(dt, L, touchable) {
   edgeUniform.value *= ss;
   renderer.setRenderTarget(target); renderer.render(world, camera3d); renderer.setRenderTarget(null);
 }
+$('solo').onchange = () => showRelevant();
 $('rebuild').onclick = () => { layers[active].seed = (Math.random() * 1e9) | 0; };
 
 // ---------- Layers: each one has its own complete set of settings ----------
@@ -2732,7 +2791,6 @@ const layers = [freshLayer({}), freshLayer(extraLayers[0]), freshLayer(extraLaye
 function editLayer(i) {
   if (i === active) return;
   layers[active].values = readLayer();
-  if (Number($('layers').value) < i + 1) { $('layers').value = i + 1; $('layers').dispatchEvent(new Event('change')); }
   active = i; lastPattern = null;
   objects = layers[i].objects;
   const values = layers[i].values;
@@ -2740,8 +2798,8 @@ function editLayer(i) {
   writeLayer(values);
   showRelevant();
   document.querySelectorAll('#layerbar button').forEach(b => b.classList.toggle('active', Number(b.dataset.layer) === i));
-  $('solorow').hidden = i === 0;
 }
+ready = true;
 document.querySelectorAll('#layerbar button').forEach(b => b.onclick = () => editLayer(Number(b.dataset.layer)));
 const layerTargets = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false }));
 layerTargets.forEach((t, i) => uniforms['uL' + i].value = t.texture);
@@ -2764,14 +2822,14 @@ function renderAll(dt) {
     L.time += dt * v.speed; L.spin += dt * v.spin; L.yaw += dt * v.autoyaw;
     L.hue = (L.hue + dt * v.cycle) % 1; L.phase += dt * v.pulserate;
   });
-  const solo = !isOutput && active && $('solo').checked ? active : -1;
+  const solo = !isOutput && $('solo').checked ? active : -1;
   const list = solo >= 0 ? [solo] : visibleLayers();
-  const r = uniforms.uRes.value;
+  const r = uniforms.uRes.value, front = frontLayer();
   for (const i of list) {
     const L = layers[i], t = layerTargets[i];
     ctx = values[i];
     applyLayer(values[i], L);
-    if (PARTS.includes(Number(values[i].pattern))) renderWorld(dt, L, solo >= 0 ? i === solo : i === list[0]);
+    if (PARTS.includes(Number(values[i].pattern))) renderWorld(dt, L, i === front);
     uniforms.uTop.value = i === 0 ? 1 : 0;
     if (t.width !== r.x || t.height !== r.y) t.setSize(r.x, r.y);
     scene.children[0].material = layerMaterial;
@@ -2779,14 +2837,16 @@ function renderAll(dt) {
   }
   ctx = null;
   objects = layers[active].objects;
-  applyLayer(values[active], layers[active]);
+  ctx = values[front];
+  applyLayer(values[front], layers[front]);
   updateCamera();
-  const top = list.includes(0) ? 0 : list[0] ?? 0;
+  ctx = null;
+  const top = front;
   applyLayer(values[top], layers[top]);
   uniforms.uTime.value = showTime;
-  uniforms.uLayers.value = Number($('layers').value);
+  uniforms.uNext.value = nextOf(base);
   // with nothing in transition the composite can skip all the work
-  uniforms.uSolo.value = solo >= 0 ? solo : !moving && list.length === 1 ? list[0] : -1;
+  uniforms.uSolo.value = solo >= 0 ? solo : !moving && list.length <= 1 ? list[0] ?? BLACK : -1;
   scene.children[0].material = compositeMaterial;
   renderer.setRenderTarget(null); renderer.render(scene, camera);
 }
@@ -2796,7 +2856,7 @@ const bus = 'BroadcastChannel' in window ? new BroadcastChannel('projection-mapp
 const send = msg => { if (bus && !isOutput && outSize) bus.postMessage(msg); };
 const syncIds = [...document.querySelectorAll('#panel input[type=range], #panel select')]
   .map(el => el.id).filter(id => !['presets', 'frame', 'handles'].includes(id) && !LAYER_IDS.includes(id));
-const stateNow = () => ({ t: 'state', corners, values: Object.fromEntries(syncIds.map(id => [id, $(id).value])),
+const stateNow = () => ({ t: 'state', corners, base, values: Object.fromEntries(syncIds.map(id => [id, $(id).value])),
   layers: layers.map((L, i) => ({ seed: L.seed, values: i === active ? readLayer() : L.values })) });
 const clockNow = () => ({ t: 'clock', show: showTime, layers: layers.map(L => ({ time: L.time, spin: L.spin, yaw: L.yaw, hue: L.hue, phase: L.phase })) });
 let received = 0, lastMessage = 0, outFps = 0;
@@ -2827,8 +2887,11 @@ function follow(msg) {                   // runs in the output window
     }
     msg.layers?.forEach((l, i) => { layers[i].seed = l.seed; layers[i].values = l.values; if (i === 0) writeLayer(l.values); });
     layout();
-  } else if (msg.t === 'now') {
-    transitionAll();
+    if (msg.base !== undefined && msg.base !== base) showLayer(msg.base);
+  } else if (msg.t === 'goto') {
+    if (msg.to !== base) showLayer(msg.to);
+  } else if (msg.t === 'reset') {
+    base = 0; wipe(); markShown();
   } else if (msg.t === 'clock') {
     showTime = msg.show; msg.layers?.forEach((l, i) => Object.assign(layers[i], l));
   } else if (msg.t === 'down') fxDown(msg.id, msg.p);
@@ -2836,7 +2899,7 @@ function follow(msg) {                   // runs in the output window
   else if (msg.t === 'up') fxUp(msg.id);
   else if (msg.t === 'clear') clearPaint();
   else if (msg.t === 'undo') undo();
-  else if (msg.t === 'repair') repair();
+  
   else if (msg.t === 'wipe') wipe();
   else if (msg.t === 'mask') loadMask(msg.src);
   else if (msg.t === 'paint') { const img = new Image(); img.onload = () => { ink.drawImage(img, 0, 0, 800, 600); paintTex.needsUpdate = true; }; img.src = msg.src; }
@@ -2879,7 +2942,7 @@ if (isOutput) {
   const alive = () => {
     bus?.postMessage({ t: 'alive', w: innerWidth, h: innerHeight, fps: outFps, fresh }); fresh = false;
     linkedFor = document.body.classList.contains('linked') && received ? linkedFor + 1 : 0;
-    $('diag').textContent = linkedFor > 8 ? '' : `v1.8 · kanaal ${bus ? 'ja' : 'nee'} · berichten ${received} · laatste ${lastMessage ? Math.round((performance.now() - lastMessage) / 1000) + ' s' : '-'} · ${outFps} fps · ${innerWidth}×${innerHeight}`;
+    $('diag').textContent = linkedFor > 8 ? '' : `v1.9 · kanaal ${bus ? 'ja' : 'nee'} · berichten ${received} · laatste ${lastMessage ? Math.round((performance.now() - lastMessage) / 1000) + ' s' : '-'} · ${outFps} fps · ${innerWidth}×${innerHeight}`;
   };
   alive(); setInterval(alive, 1000); addEventListener('resize', alive);
   addEventListener('click', () => document.documentElement.requestFullscreen?.().catch(() => {}));
